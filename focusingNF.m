@@ -123,10 +123,12 @@ ylabel( 'z' );
 switch mode
    case 1
       xlabel( 'y' ); 
+      arrayVec = ynVec;
       title( {'Total acoustic field focused at the observation point';...
          sprintf( 'Focus point z = %.3f m', rz0 )} );
    case 2
       xlabel( 'd' ); 
+      arrayVec = sqrt(2)*ynVec;
       title( {'Total acoustic field in diagonal plane (x = y = d / \surd2)';...
          sprintf( 'Focus point z = %.3f m', rz0 )} );
 end
@@ -135,7 +137,7 @@ caxis([-dbTresh 0]);
 colormap( gray ); c = colorbar; c.Label.String = 'Normalized pressure magnitude [dB]';
 hold on;
 plot(r0Vec(2), r0Vec(3), 'r.', 'MarkerSize',15,'LineWidth',2, 'DisplayName', 'Focus point r_z_0');
-plot(ynVec, znVec, 'b.', 'MarkerSize', 15, 'LineWidth', 2, 'DisplayName', 'Array elements');
+plot(arrayVec, znVec, 'b.', 'MarkerSize', 15, 'LineWidth', 2, 'DisplayName', 'Array elements');
 legend; hold off
 
 subplot( 2, 1, 2 );
@@ -153,7 +155,7 @@ title( 'Total acoustic field with analytical phase compensation (\phi_n = kR_n)'
 caxis([-dbTresh 0]);
 colormap( gray ); c = colorbar; c.Label.String = 'Normalized pressure magnitude [dB]';
 hold on;
-plot(ynVec, znVec, 'b.', 'MarkerSize', 15, 'LineWidth', 2, 'DisplayName', 'Array elements');
+plot(arrayVec, znVec, 'b.', 'MarkerSize', 15, 'LineWidth', 2, 'DisplayName', 'Array elements');
 hold off;
 
 %% Mixed visualization 
