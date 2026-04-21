@@ -12,4 +12,5 @@ nNorm = [0;0;1];
     
         g( n ) = cosmTheta * exp( -1j * k * Rabs ) / Rabs;
     end
+    disp(cosmTheta);
 end
