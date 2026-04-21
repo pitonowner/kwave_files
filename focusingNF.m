@@ -4,7 +4,7 @@ clear;
 % Choosing between field in XY plane (X=0) and YD plane (X=Y=D/sqrt(2))
 % mode=1 - YZ plane, X = 0; 
 % mode=2 - YD diagonal plane, X=Y
-mode = 1;
+mode = 2;
 
 % Reading from file
 fileID = fopen('parameters.txt','r');
@@ -190,6 +190,7 @@ axis tight;
 figure(13); clf;
 
 % Define 3D grid
+y = d;   % in case of mode 2
 x = y;   % symmetric grid
 [threeDimX, threeDimY, threeDimZ] = meshgrid(x, y, z);
 
