@@ -4,7 +4,7 @@ clear;
 % Choosing between field in XY plane (X=0) and YD plane (X=Y=D/sqrt(2))
 % mode=1 - YZ plane, X = 0; 
 % mode=2 - YD diagonal plane, X=Y
-mode = 2;
+mode = 1;
 
 % Reading from file
 fileID = fopen('parameters.txt','r');
@@ -26,8 +26,8 @@ Nx_arr = paramArray(4);   % number of elements along X
 y_range = [paramArray(5), paramArray(6)];
 z_range = [paramArray(7), paramArray(8)];
 % resolution
-Ny = paramArray(9); 
-Nz = paramArray(10);
+yRes = paramArray(9); 
+zRes = paramArray(10);
 
 %% Computed parameters
 lambda = cWater / freq;   % wavelength  
@@ -64,8 +64,8 @@ end
 r0Vec = [0; 0; rz0];
 
 %% Visualization grid 
-d = linspace( y_range( 1 ), y_range( 2 ), Ny );
-z = linspace( z_range( 1 ), z_range( 2 ), Nz );
+d = linspace( y_range( 1 ), y_range( 2 ), yRes );
+z = linspace( z_range( 1 ), z_range( 2 ), zRes );
 
 switch mode
    case 1
@@ -90,10 +90,10 @@ end
 g = compute_g( rnVector, r0Vec, k, m, numOfAnt );
 
 %% PHASE SELECTION 
-phi0 = 2 * pi * rand( 1, numOfAnt );                     % random initial phases
+phi0 = 2 * pi * rand( 1, numOfAnt );                   % random initial phases
 options = optimset( 'Display', 'off', 'MaxIter', ...
-    25000, 'TolX', 1e-8, 'TolFun', 1e-10 );              % optimization settings
-phiAnalyt = - angle( g );                                % analytical solution
+    5000, 'TolX', 1e-8, 'TolFun', 1e-10 );             % optimization settings
+phiAnalyt = - angle( g );                              % analytical solution
 
 % Numerical optimization
 phiOpt = fminsearch( @( phi )objective( phi, g ), phi0, options);
@@ -101,14 +101,9 @@ wRand = exp( 1j * phi0 );
 wOpt = exp( 1j * phiOpt );
 wAnalyt = exp( 1j * phiAnalyt );
 
-% Showing the difference between optimization and analytical solution
-%figure( 10 ); plot( wrapToPi( phiOpt - phiAnalyt ) ); title( 'Phase difference' )
-disp( mean( wrapToPi( phiOpt - phiAnalyt ) ) );
-
 %% SUM FIELD
 acPress = compute_field( X, Y, Z, rnVector, wOpt, k, m, numOfAnt );
 acPressAnalyt = compute_field( X, Y, Z, rnVector, wAnalyt, k, m, numOfAnt );
-%acPressRand = compute_field( X, Y, Z, rnVector, wRand, k, m, numOfAnt );
 
 %% VISUALIZATION 
 % Finding maximum for normalization
@@ -229,6 +224,6 @@ plot3(r0Vec(1), r0Vec(2), r0Vec(3), 'ro', 'LineWidth',2,'DisplayName', 'Focus po
 legend('Location','northeastoutside');
 grid on; view(3); hold off; camlight; lighting phong;
 
-p_analytical = abs(sum(g .* exp(1j*phiAnalyt)));
-p_opt = abs(sum(g .* exp(1j*phiOpt)));
-disp(abs(p_opt - p_analytical))
+% p_analytical = abs(sum(g .* exp(1j*phiAnalyt)));
+% p_opt = abs(sum(g .* exp(1j*phiOpt)));
+% disp(abs(p_opt - p_analytical))
