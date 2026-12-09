@@ -1,0 +1,443 @@
+% case2_elastic_311_rubfoam_v2.m
+% Based on case2_elastic_311_foam.m: 4 mm EPDM rubber layer between the steel
+% and the 13 mm EPDM foam, on the wall arc opposite the transducers
+% (2D horizontal plane, no floor). Additive velocity source, 3 ms run.
+%
+% v2 changes vs case2_elastic_311_rubfoam.m (that version is numerically
+% unstable: p -> Inf/NaN within ~6 us):
+%   - source.u_mode = 'additive': the 'dirichlet' velocity source of
+%     pstdElastic2D blows up at the source pixels in the steel (also with a
+%     smaller dt and a 1-cell source layer)
+%   - CFL 0.15 instead of 0.3 (dt 13 ns): the Kelvin-Voigt absorption of the
+%     rubber is unstable at CFL 0.3 (stable with rubber alpha = 0 or CFL <= 0.15)
+%   - the model is linear, so pressures are scaled after the run by
+%     calScale = v0 / (recorded normal face velocity, last 10 cycles, mean over
+%     the sampled source pixels) -> results correspond to face velocity v0
+%     (same idea as the calibrate step of case2_elastic_311_foam.m, in one run)
+%   - output files rubfoam_v2_*
+%
+% RUN_MODE (set before calling; survives the clear below):
+%   'geometry' - build the model, run the checks, plot medium.density. No simulation.
+%   'focus'    - 3 ms run: p at the focus for the full run (+ u at every 10th
+%                source pixel, for the face-velocity scaling)
+%   'maxmap'   - 3 ms run: max |p| map over the last 10 cycles only (water mask)
+%                NOT scaled (no face velocity recorded): raw values for input v0
+%   'onerun'   - one 3 ms run: focus p for the full run + max |p| map over the
+%                WHOLE run (k-Wave's record_start_index applies to every
+%                recorded quantity, so one run cannot do both exactly)
+%
+% Changes vs case2_elastic_311_foam.m:
+%   - rubber layer R1 = R_in - t_rub ... R_in; foam moved 4 mm inward (R2 ... R1)
+%   - separate calibrate run replaced by scaling with the face velocity
+%     recorded in the same run (see v2 changes above)
+%   - t_end = 3 ms; sensor setup per RUN_MODE (see above)
+%   - 'DataCast' = 'gpuArray-single' if a CUDA GPU is usable, else 'single'
+
+clearvars -except RUN_MODE
+if ~exist('RUN_MODE', 'var') || isempty(RUN_MODE), RUN_MODE = 'geometry'; end
+scriptDir = fileparts(mfilename('fullpath'));
+fprintf('RUN_MODE = %s\n', RUN_MODE);
+
+%% GRID
+Nx = 1040;
+Ny = 1040;
+dx = 0.5e-3;
+dy = 0.5e-3;
+kgrid = kWaveGrid(Nx, dx, Ny, dy);
+
+%% Transdusers
+freq = 40000;     % 40 kHz frequency
+numOfEl = 8;
+angleSpac = 18;   % angle distance between transducer [degrees]
+trDiam = 0.055;   % diametr of transduser
+potDiam = 0.45;
+arrayRadius = potDiam / 2;
+
+%% STEEL POT GEOMETRY
+wallThi = 0.0017;
+wallThi = wallThi * 2; % double wall thickness for better grid (as in case2_elastic_311.m)
+Rout = arrayRadius + wallThi;
+
+x_vec = kgrid.x_vec(:);
+y_vec = kgrid.y_vec(:);
+[Xxy, Yxy] = ndgrid(x_vec, y_vec);
+Rxy = hypot(Xxy, Yxy);
+
+inner_mask = Rxy <= arrayRadius;
+outer_mask = Rxy <= Rout;
+steel_mask = outer_mask & ~inner_mask;
+water_mask = inner_mask;
+
+%% MEDIUM
+waterCp = 1480;  water_cs = 0;  waterRho = 1000;
+steel_cp = 5759; steel_cs = 3134; steel_rho = 7880;   % 304 steel
+
+medium.sound_speed_compression = waterCp * ones(Nx,Ny);
+medium.sound_speed_shear       = water_cs * ones(Nx,Ny);
+medium.density                 = waterRho * ones(Nx,Ny);
+medium.sound_speed_compression(steel_mask) = steel_cp;
+medium.sound_speed_shear(steel_mask)       = steel_cs;
+medium.density(steel_mask)                 = steel_rho;
+medium.alpha_coeff_compression = zeros(Nx,Ny);
+medium.alpha_coeff_shear       = zeros(Nx,Ny);
+
+%% ARC GEOMETRY (transducer angles)
+arcSize    = angleSpac*(numOfEl - 1);
+angles_deg = -(arcSize/2):angleSpac:(arcSize/2);
+angles     = deg2rad(angles_deg);
+
+%% EPDM RUBBER + FOAM LAYERS (lossy fluids, no shear)
+f0 = freq;
+% foam (values unchanged)
+t_foam   = 13e-3;  rho_foam = 93.04;  c_foam = 60;   eta_foam = 0.1;
+alpha_foam = 20*log10(exp(1))*(2*pi*f0*eta_foam/(2*c_foam))/100/(f0/1e6)^2;  % ~11370
+% rubber
+t_rub    = 4e-3;   rho_rub  = 1435.8; c_rub  = 1250; eta_rub  = 0.2;
+alpha_rub  = 20*log10(exp(1))*(2*pi*f0*eta_rub/(2*c_rub))/100/(f0/1e6)^2;    % ~1092
+
+xc = 0; yc = 0;                  % array / pot centre [m]
+R_in    = arrayRadius;           % inner wall radius [m]
+phi_arr = mean(angles_deg);      % array centre angle [deg]
+halfWidth = 97;                  % [deg]
+R1 = R_in - t_rub;               % rubber / foam interface
+R2 = R1 - t_foam;                % foam inner surface
+
+fn = {'sound_speed_compression', 'sound_speed_shear', 'density', ...
+      'alpha_coeff_compression', 'alpha_coeff_shear'};
+for k = 1:numel(fn)
+    if ~isfield(medium, fn{k}), medium.(fn{k}) = 0; end
+    if isscalar(medium.(fn{k})), medium.(fn{k}) = medium.(fn{k}) * ones(Nx, Ny); end
+end
+medium0 = medium;                % copy before the layers, for the checks
+
+[X, Y] = ndgrid(kgrid.x_vec, kgrid.y_vec);
+r    = hypot(X - xc, Y - yc);
+phi  = atan2(Y - yc, X - xc);
+dphi = angle(exp(1i*(phi - deg2rad(phi_arr + 180))));
+inArc = abs(dphi) <= deg2rad(halfWidth);
+
+tol = 1e-6*dx;                   % round-off guard: nodes exactly on R1/R2/R_in
+% rubber up to the steel: water_mask (r <= R_in) is the outer limit, so the
+% nodes lying exactly on r = R_in (x or y axis) do not stay as a water gap
+rub_mask  = (r >= R1 - tol) & inArc & water_mask;
+foam_mask = (r >= R2 - tol & r < R1 - tol)   & inArc & water_mask;   % foam moved 4 mm inward
+
+medium.sound_speed_compression(rub_mask) = c_rub;
+medium.sound_speed_shear(rub_mask)       = 0;
+medium.density(rub_mask)                 = rho_rub;
+medium.alpha_coeff_compression(rub_mask) = alpha_rub;
+medium.alpha_coeff_shear(rub_mask)       = 0;
+
+medium.sound_speed_compression(foam_mask) = c_foam;
+medium.sound_speed_shear(foam_mask)       = 0;
+medium.density(foam_mask)                 = rho_foam;
+medium.alpha_coeff_compression(foam_mask) = alpha_foam;
+medium.alpha_coeff_shear(foam_mask)       = 0;
+
+waterOnly_mask = water_mask & ~rub_mask & ~foam_mask;
+
+
+%% TIME ARRAY
+t_end = 3e-3;
+CFL = 0.15;                              % 0.3 is unstable with the lossy rubber
+kgrid.makeTime(max(medium.sound_speed_compression(:)), CFL, t_end);
+t  = kgrid.t_array;
+Nt = numel(t);
+T  = 1/f0;
+n10 = round(10*T/kgrid.dt);              % samples in the last 10 cycles
+idxLast10 = Nt - n10 + 1;
+
+xTr = Rout*cos(angles);                  % transducer centres [m]
+yTr = Rout*sin(angles);
+
+%% ARC-SHAPED TRANSDUCER SOURCE MASKS (unchanged)
+thetaGrid = atan2(Yxy, Xxy);
+srcThi = 1e-3;                                         % physical source-layer thickness [m]
+outerSurfaceMask = steel_mask & (Rxy >= Rout - srcThi);
+
+patch_masks = cell(1, numOfEl);
+source.u_mask = false(Nx, Ny);
+for n = 1:numOfEl
+   dTheta = atan2(sin(thetaGrid - angles(n)), cos(thetaGrid - angles(n)));
+   u = Rout*dTheta;
+   patch_masks{n} = outerSurfaceMask & (u.^2 <= (trDiam/2)^2);
+   source.u_mask = source.u_mask | patch_masks{n};
+end
+
+%% FOCUS
+focus_xy = [0 0];
+[~, ixf] = min(abs(x_vec - focus_xy(1)));
+[~, iyf] = min(abs(y_vec - focus_xy(2)));
+focus_mask = false(Nx, Ny);
+focus_mask(ixf, iyf) = true;
+
+%% SOURCE SIGNAL: additive, input 0.1101 m/s along the local inward normal
+% (results are rescaled after the run to a face velocity of v0)
+wallDispAmp = 4.3814e-7;               % COMSOL calibrated face displacement d0 [m]
+v0 = 2*pi*f0*wallDispAmp;              % 0.1101 m/s
+source.u_mode = 'additive';            % 'dirichlet' is unstable in pstdElastic2D here
+sourceSig = single(v0 * sin(2*pi*f0*t));
+
+source_pixels = find(source.u_mask);
+nSource = numel(source_pixels);
+[ixs, iys] = ind2sub([Nx, Ny], source_pixels);
+rS  = hypot(x_vec(ixs), y_vec(iys));
+nxS = -x_vec(ixs) ./ rS;               % inward normal (unchanged)
+nyS = -y_vec(iys) ./ rS;
+if ~strcmp(RUN_MODE, 'geometry')
+    source.ux = single(nxS) * sourceSig;
+    source.uy = single(nyS) * sourceSig;
+end
+
+%% SENSOR
+srcSub = source_pixels(1:10:end);      % every 10th source pixel (face-velocity check)
+srcSub_mask = false(Nx, Ny);  srcSub_mask(srcSub) = true;
+switch RUN_MODE
+    case 'focus'
+        sensor.mask   = focus_mask | srcSub_mask;
+        sensor.record = {'p', 'u'};
+    case 'maxmap'
+        sensor.mask   = water_mask;
+        sensor.record = {'p_max', 'p_min'};
+        sensor.record_start_index = idxLast10;
+    case 'onerun'
+        sensor.mask   = focus_mask | srcSub_mask;
+        sensor.record = {'p', 'u', 'p_max_all', 'p_min_all'};
+    otherwise
+        sensor.mask   = focus_mask | srcSub_mask;
+end
+sensIdx = find(sensor.mask);
+
+%% CHECKS
+fprintf('\n================ GEOMETRY / MEDIUM CHECK ================\n');
+fprintf('Grid: %d x %d, dx = %.3f mm; dt = %.4f ns; t_end = %.3f ms; Nt = %d; last 10 cycles = %d samples\n', ...
+    Nx, Ny, dx*1e3, kgrid.dt*1e9, t(end)*1e3, Nt, n10);
+fprintf('Rubber: alpha = %.1f dB/(MHz^2 cm), wavelength %.1f mm = %.0f points\n', ...
+    alpha_rub, c_rub/f0*1e3, c_rub/f0/dx);
+fprintf('Foam:   alpha = %.1f dB/(MHz^2 cm), wavelength %.2f mm = %.1f points\n', ...
+    alpha_foam, c_foam/f0*1e3, c_foam/f0/dx);
+fprintf('R2 = %.1f mm (foam inner), R1 = %.1f mm (rubber/foam), R_in = %.1f mm (steel)\n', R2*1e3, R1*1e3, R_in*1e3);
+
+lineNeg = x_vec < 0;
+nRubAx  = nnz(rub_mask(:, iyf)  & lineNeg);
+% water voxels that touch both steel and rubber (= water gap in the layer)
+nb = @(M) M | circshift(M,1,1) | circshift(M,-1,1) | circshift(M,1,2) | circshift(M,-1,2);
+gap = waterOnly_mask & nb(steel_mask) & nb(rub_mask);
+fprintf('Water voxels touching both steel and rubber: %d', nnz(gap));
+if any(gap(:))
+    fprintf(' at angles: %s deg (arc ends at %.1f / %.1f deg)', ...
+        mat2str(round(mod(rad2deg(phi(gap)), 360)', 2)), phi_arr + 180 - halfWidth, phi_arr + 180 + halfWidth);
+end
+fprintf('\n');
+% rubber thickness in the radial direction over the arc: r-range of rubber
+% voxels in 1-deg sectors
+angR = -halfWidth:halfWidth-1;
+thR = zeros(size(angR));
+dphiDeg = rad2deg(dphi);
+for k = 1:numel(angR)
+    s = rub_mask & dphiDeg >= angR(k) & dphiDeg < angR(k) + 1;
+    thR(k) = (max(r(s)) - min(r(s)))/dx + 1;
+end
+fprintf('Rubber radial thickness per 1-deg sector [voxels]: min %.1f, median %.1f, max %.1f\n', ...
+    min(thR), median(thR), max(thR));
+nFoamAx = nnz(foam_mask(:, iyf) & lineNeg);
+fprintf('Voxels across rubber (180 deg ray): %d (expected %d)\n', nRubAx,  round(t_rub/dx));
+fprintf('Voxels across foam   (180 deg ray): %d (expected %d)\n', nFoamAx, round(t_foam/dx));
+rR = r(rub_mask);  rF = r(foam_mask);
+fprintf('Rubber r = %.2f ... %.2f mm | foam r = %.2f ... %.2f mm\n', ...
+    min(rR)*1e3, max(rR)*1e3, min(rF)*1e3, max(rF)*1e3);
+% along the arc: rubber/foam layer order on every 15 deg ray
+rayAng = phi_arr + 180 + (-90:15:90);
+okOrder = true;
+for k = 1:numel(rayAng)
+    xs = (R2 - dx:dx/4:R_in)*cosd(rayAng(k));  ys = (R2 - dx:dx/4:R_in)*sind(rayAng(k));
+    [~, ia] = min(abs(x_vec - xs), [], 1);  [~, ib] = min(abs(y_vec - ys), [], 1);
+    li = sub2ind([Nx Ny], ia, ib);
+    lab = 1*foam_mask(li) + 2*rub_mask(li);
+    lab = lab(lab > 0);
+    if isempty(lab) || any(diff(lab) < 0), okOrder = false; end   % must be foam(1) then rubber(2)
+end
+fprintf('Layer order foam -> rubber -> steel along rays every 15 deg: %s\n', mat2str(okOrder));
+
+dR = rad2deg(dphi(rub_mask));  dF = rad2deg(dphi(foam_mask));
+fprintf('Rubber arc from mask: %.2f ... %.2f deg (half-widths %.2f / %.2f)\n', ...
+    phi_arr + 180 + min(dR), phi_arr + 180 + max(dR), -min(dR), max(dR));
+fprintf('Foam   arc from mask: %.2f ... %.2f deg (half-widths %.2f / %.2f)\n', ...
+    phi_arr + 180 + min(dF), phi_arr + 180 + max(dF), -min(dF), max(dF));
+srcAng = rad2deg(atan2(y_vec(iys), x_vec(ixs)));
+fprintf('Transducer patches span %.2f ... %.2f deg -> gap to layers: %.2f deg each side\n', ...
+    min(srcAng), max(srcAng), (phi_arr + 180 + min(dR)) - max(srcAng));
+
+chg = false(Nx, Ny);
+for k = 1:numel(fn), chg = chg | (medium.(fn{k}) ~= medium0.(fn{k})); end
+fprintf('Rubber voxels %d, foam voxels %d, overlap %d\n', nnz(rub_mask), nnz(foam_mask), nnz(rub_mask & foam_mask));
+fprintf('Changed voxels: %d | outside water: %d | steel: %d | source: %d | focus: %d | source-check sensors: %d\n', ...
+    nnz(chg), nnz(chg & ~water_mask), nnz(chg & steel_mask), nnz(chg & source.u_mask), ...
+    nnz(chg & focus_mask), nnz(chg & srcSub_mask));
+fprintf('Source: %d pixels, u_mode = %s, amplitude %.5f m/s; velocity-check sensors: %d pixels\n', ...
+    nSource, source.u_mode, v0, numel(srcSub));
+fprintf('Memory: source.ux + source.uy = %.2f GB (single)\n', 2*nSource*Nt*4/1e9);
+
+useGPU = false;
+try
+    g = gpuDevice;  useGPU = true;
+    fprintf('GPU: %s -> DataCast gpuArray-single\n', g.Name);
+catch
+    fprintf('No usable CUDA GPU -> DataCast single (CPU)\n');
+end
+fprintf('=========================================================\n\n');
+
+%% PLOT: medium.density (log scale) with transducers marked
+fig = figure('Color', 'w', 'Position', [100 100 1300 600]);
+for sp = 1:2
+    subplot(1, 2, sp);
+    imagesc(x_vec*1e3, y_vec*1e3, log10(medium.density)');
+    set(gca, 'YDir', 'normal'); axis image; hold on;
+    colormap(gca, parula); caxis([1.9 4]);
+    cb = colorbar; cb.Label.String = 'log_{10}(\rho) [kg/m^3]';
+    cb.Ticks = log10([93 1000 1436 7880]);
+    cb.TickLabels = {'93 foam', '1000 water', '1436 rubber', '7880 steel'};
+    plot(x_vec(ixs)*1e3, y_vec(iys)*1e3, 'r.', 'MarkerSize', 4);
+    plot(focus_xy(1)*1e3, focus_xy(2)*1e3, 'k+', 'MarkerSize', 10, 'LineWidth', 1.5);
+    xlabel('x [mm]'); ylabel('y [mm]');
+    if sp == 1
+        for n = 1:numOfEl
+            text(1.08*xTr(n)*1e3, 1.08*yTr(n)*1e3, num2str(n), 'Color', 'r', ...
+                 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+        end
+        title(sprintf('log_{10} density, dx = %.1f mm; red = transducers, + = focus', dx*1e3));
+    else
+        xlim([-232 -200]); ylim([-16 16]);
+        title('Zoom at 180 deg: steel | rubber | foam | water');
+    end
+end
+drawnow;
+print(fig, fullfile(scriptDir, 'rubfoam_v2_geometry_check.png'), '-dpng', '-r130');
+
+if strcmp(RUN_MODE, 'geometry')
+    fprintf('Geometry check done. Set RUN_MODE = ''focus'', ''maxmap'' or ''onerun'' to simulate.\n');
+    return
+end
+
+%% SIMULATION
+if useGPU, castType = 'gpuArray-single'; else, castType = 'single'; end
+input_args = { ...
+    'PlotSim', false, ...
+    'RecordMovie', false, ...
+    'DataCast', castType, ...
+    'PMLInside', false, ...
+    'PMLSize', 20, ...
+    'PMLAlpha', 2 ...
+};
+tic;
+sensor_data = pstdElastic2D(kgrid, medium, source, sensor, input_args{:});
+fprintf('Simulation time: %.1f min\n', toc/60);
+f = fieldnames(sensor_data);
+for k = 1:numel(f), sensor_data.(f{k}) = gather(sensor_data.(f{k})); end
+
+% stability check: stop before any post-processing if the run blew up
+for k = 1:numel(f)
+    if any(~isfinite(sensor_data.(f{k})(:)))
+        error('Simulation unstable: sensor_data.%s contains NaN/Inf.', f{k});
+    end
+end
+
+calScale = 1;   % stays 1 in 'maxmap' mode (raw values for input v0)
+%% FOCUS: envelope, change over last 10 cycles, peak |p|; face velocity scaling
+if any(strcmp(RUN_MODE, {'focus', 'onerun'}))
+    [~, focusRow] = ismember(sub2ind([Nx Ny], ixf, iyf), sensIdx);
+    [~, subRows]  = ismember(srcSub, sensIdx);
+
+    % actual normal face velocity at the sampled source pixels (last 10 cycles)
+    nxSub = nxS(1:10:end);  nySub = nyS(1:10:end);
+    un = double(sensor_data.ux(subRows, :)).*nxSub + double(sensor_data.uy(subRows, :)).*nySub;
+    win = idxLast10:Nt;
+    Aun = fitAmp(un(:, win), t(win), 2*pi*f0);
+    calScale = v0 / mean(Aun);         % linear model -> scale to face velocity v0
+    fprintf('\nFace velocity (additive source, normal, %d sampled source pixels, last 10 cycles):\n', numel(srcSub));
+    fprintf('  input %.5f m/s | recorded mean %.5f m/s (min %.5f, max %.5f)\n', ...
+        v0, mean(Aun), min(Aun), max(Aun));
+    fprintf('  calScale = v0 / recorded mean = %.5f -> all pressures below are scaled by it\n', calScale);
+
+    p_focus = calScale * double(sensor_data.p(focusRow, :));
+
+    env = envelope_per_cycle(p_focus, t, f0);
+    last10 = env.a(end-9:end);
+    change = (last10(end) - last10(1)) / last10(end);
+    fprintf('\nFocus envelope, last 10 cycles: %.2f -> %.2f kPa, change = %+.2f %% (min %.2f, max %.2f kPa)\n', ...
+        last10(1)/1e3, last10(end)/1e3, 100*change, min(last10)/1e3, max(last10)/1e3);
+    fprintf('Focus peak |p| (full run): %.2f kPa at t = %.3f ms\n', ...
+        max(abs(p_focus))/1e3, t(find(abs(p_focus) == max(abs(p_focus)), 1))*1e3);
+
+    figure('Color', 'w', 'Position', [100 100 1000 650]);
+    subplot(2,1,1);
+    plot(t*1e3, p_focus/1e3, 'Color', [0.6 0.6 0.6]); hold on; grid on;
+    plot(env.tc*1e3, env.a/1e3, 'r.-', 'LineWidth', 1.2);
+    xlabel('Time [ms]'); ylabel('p [kPa]');
+    title('Pressure at focus (grey) and per-cycle amplitude (red)');
+    subplot(2,1,2);
+    plot(env.tc*1e3, env.a/1e3, 'r.-'); hold on; grid on;
+    xline(t(idxLast10)*1e3, 'k--', 'last 10 cycles');
+    xlabel('Time [ms]'); ylabel('Envelope [kPa]');
+    title(sprintf('Focus envelope; change over last 10 cycles = %+.2f %%', 100*change));
+    print(gcf, fullfile(scriptDir, ['rubfoam_v2_envelope_' RUN_MODE '.png']), '-dpng', '-r130');
+
+    save(fullfile(scriptDir, ['rubfoam_v2_focus_' RUN_MODE '.mat']), ...
+         'p_focus', 't', 'env', 'change', 'Aun', 'v0', 'calScale', '-v7.3');
+end
+
+%% MAX |p| MAP (water only)
+if any(strcmp(RUN_MODE, {'maxmap', 'onerun'}))
+    Pabs2D = nan(Nx, Ny);
+    if strcmp(RUN_MODE, 'maxmap')
+        PabsVec = max(abs(double(sensor_data.p_max(:))), abs(double(sensor_data.p_min(:))));
+        Pabs2D(water_mask) = PabsVec;           % mask order = MATLAB linear order
+        winStr = sprintf('last 10 cycles (%.3f-%.3f ms)', t(idxLast10)*1e3, t(end)*1e3);
+    else
+        Pabs = max(abs(double(sensor_data.p_max_all)), abs(double(sensor_data.p_min_all)));
+        Pabs2D(water_mask) = Pabs(water_mask);
+        winStr = 'whole run';
+    end
+    Pabs2D = calScale * Pabs2D;
+    if calScale == 1
+        fprintf('\nmaxmap mode: max |p| map NOT scaled (raw, input face velocity %.5f m/s)\n', v0);
+    end
+    Pw = Pabs2D;  Pw(~waterOnly_mask) = nan;
+    [pMax, iMax] = max(Pw(:), [], 'omitnan');
+    [ixm, iym] = ind2sub([Nx Ny], iMax);
+    fprintf('\nMax |p| (water only, %s): %.2f kPa at x = %.1f mm, y = %.1f mm (r = %.1f mm)\n', ...
+        winStr, pMax/1e3, x_vec(ixm)*1e3, y_vec(iym)*1e3, hypot(x_vec(ixm), y_vec(iym))*1e3);
+    fprintf('Max |p| at the focus node (%s): %.2f kPa\n', winStr, Pabs2D(ixf, iyf)/1e3);
+
+    figure('Color', 'w');
+    imagesc(x_vec*1e3, y_vec*1e3, Pw'/1e3);
+    set(gca, 'YDir', 'normal'); axis image; hold on;
+    plot(x_vec(ixm)*1e3, y_vec(iym)*1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
+    xlabel('x [mm]'); ylabel('y [mm]');
+    title(['max |p| [kPa], water only, ' winStr]);
+    colormap(gray); colorbar;
+    print(gcf, fullfile(scriptDir, ['rubfoam_v2_pmax_' RUN_MODE '.png']), '-dpng', '-r130');
+
+    save(fullfile(scriptDir, ['rubfoam_v2_maxmap_' RUN_MODE '.mat']), ...
+         'Pabs2D', 'pMax', 'ixm', 'iym', 'winStr', 'calScale', '-v7.3');
+end
+
+%% ---------------- local functions ----------------
+function A = fitAmp(s, tt, w)
+% amplitude of the w-component of every row of s (least squares, with offset)
+M = [cos(w*tt(:)), sin(w*tt(:)), ones(numel(tt), 1)];
+c = M \ s.';
+A = hypot(c(1, :), c(2, :)).';
+end
+
+function env = envelope_per_cycle(p, t, f0)
+% amplitude of p at f0 in every full cycle
+T = 1/f0;  nC = floor(t(end)/T + 1e-6);
+a = zeros(1, nC);  tc = zeros(1, nC);
+for k = 1:nC
+    idx = t >= (k-1)*T & t < k*T;
+    a(k)  = fitAmp(p(idx), t(idx), 2*pi*f0);
+    tc(k) = (k - 0.5)*T;
+end
+env = struct('a', a, 'tc', tc);
+end
