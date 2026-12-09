@@ -1,26 +1,26 @@
 clear; %clc;
 
 %% GRID
-Nx = 640;
-Ny = 640;
-dx = 1e-3;
-dy = 1e-3;
+% Nx = 640;
+% Ny = 640;
+% dx = 1e-3;
+% dy = 1e-3;
 
 % For redusing simulation time
-% Nx = 256;
-% Ny = 256;
-% dx = 2e-3;
-% dy = 2e-3;
+Nx = 256;
+Ny = 256;
+dx = 2e-3;
+dy = 2e-3;
 
 kgrid = kWaveGrid(Nx, dx, Ny, dy);
 cx = Nx/2;
 cy = Ny/2;
 
-%% Transdusers
+%% Transducers
 freq = 40000;     % 40 kHz frequency
 numOfEl = 8;      % number of transducers
 angleSpac = 18;   % angle distance between transducer [degrees]
-trDiam = 0.055;   % diametr of transducer
+trDiam = 0.055;   % diameter of transducer
 potDiam = 0.45;
 
 arrayRadius = potDiam / 2;
@@ -74,7 +74,7 @@ absorber_mask(absorber_mask < 0) = 0;
 
 % rubber absorber attenuations
 medium.sound_speed(absorber_mask==1) = rubber_cp;
-medium.density(absorber_mask==1)     = rubber_rho;
+medium.density(absorber_mask==1) = rubber_rho;
 medium.alpha_coeff(absorber_mask==1) = rubber_alpha;
 
 %% ARC GEOMETRY
@@ -199,7 +199,7 @@ end
 
 % %% Sensor
 sensor.mask = ones(Nx,Ny);
- sensor.record = {'p_max'};
+sensor.record = {'p_max'};
 % 
 % sensor.mask = zeros(Nx,Ny);
 % sensor.mask(cx,cy) = 1;
@@ -244,7 +244,7 @@ colormap(gray);
 %caxis([0 7000]);
 title('Maximum acoustic pressure [kPa] 8 transduccers water+steel+absorber');
 set(gcf, 'Color', 'w');
-
+q
 % p  = sensor_data.p;
 % uy = sensor_data.uy;
 % I_line = mean(p .* (-uy),2);

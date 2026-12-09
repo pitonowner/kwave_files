@@ -1,0 +1,60 @@
+RUN_MODE = calibrate
+Target face velocity amplitude: 0.11012 m/s (d0 = 4.3814e-07 m)
+Input velocity amplitude (source.ux/uy): 0.11012 m/s (scale 1.00000)
+
+================ GEOMETRY / MEDIUM CHECK ================
+Grid: 1040 x 1040, dx = 0.500 mm, domain 520.0 x 520.0 mm
+dt: new = 26.0462 ns (Nt = 19197 for t_end = 0.500 ms) | old (dx = 1 mm) = 52.0924 ns (Nt = 9599)
+Foam: alpha_Np = 209.44 Np/m, alpha_coeff = 11369.8 dB/(MHz^2 cm), wavelength = 1.50 mm = 3.0 points
+Foam voxels: 38462
+Voxels across foam along 180 deg ray (y = 0): 26 (expected 26)
+Radial extent of foam: r = 212.00 ... 225.00 mm -> 27.0 voxels
+Distinct foam voxels crossed by rays at 90 105 120 135 150 165 180 195 210 225 240 255 270 deg:
+  26 31 33 19 32 31 26 31 33 19 33 31 26 
+Foam arc from mask: 83.00 ... 277.00 deg (centre 180.0 deg, half-widths 97.00 / 97.00 deg)
+Transducer patches span -69.86 ... 69.86 deg -> gap to foam: 13.15 deg each side
+Changed voxels: 38462 (foam voxels 38462) | outside water: 0 | steel: 0 | source: 0 | focus sensor: 0 | calibration sensors: 0
+Source pixels: 1766 (221 per element on average), source layer 1.0 mm = 2 cells
+Focus node: (0.000, 0.000) mm, medium there: c = 1480 m/s
+Wall thickness: 3.40 mm = 6.8 cells
+=========================================================
+
+Running k-Wave elastic simulation...
+  start time: 08-Dec-2026 21:16:38
+  reference sound speed: 5759m/s
+  dt: 26.0462ns, t_end: 499.9826us, time steps: 19197
+  input grid size: 1040 by 1040 grid points (520 by 520mm)
+  maximum supported compressional frequency: 60kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 1080 by 1080 grid points
+  casting variables to single type...
+  precomputation completed in 3.67s
+  starting time loop...
+  estimated simulation time 1hours 48min 33.926s...
+  simulation completed in 1hours 12min 18.7973s
+  total computation time 1hours 12min 22.71s
+Simulation time: 72.3 min
+
+================ SOURCE CALIBRATION ================
+Input amplitude (source.ux/uy): 0.11012 m/s
+Recorded normal velocity at source pixels, last 10 cycles: mean 2.21302 m/s (min 0.92988, max 3.78789)
+Recorded normal velocity at source pixels, cycles 6-10:   mean 2.26072 m/s
+  element 1: 2.56635 m/s
+  element 2: 2.27387 m/s
+  element 3: 2.23525 m/s
+  element 4: 2.12637 m/s
+  element 5: 2.12294 m/s
+  element 6: 2.18318 m/s
+  element 7: 2.03323 m/s
+  element 8: 2.15815 m/s
+Scale factor = 0.04976 -> new input amplitude = 0.00548 m/s
+====================================================
+
+Pressures below are scaled by 0.04976 to the calibrated input.
+
+Envelope at focus, last 10 cycles: 831.60 -> 1016.79 kPa, change = +18.21 %
+Envelope is not monotonic over the last 10 cycles (beating): no reliable estimate.
+2D global maximum (water + foam): 1682.43 kPa at x = 7.0 mm, y = 0.0 mm (r = 7.0 mm)
+2D global maximum (water only):   1682.43 kPa at x = 7.0 mm, y = 0.0 mm
+Focus: peak |p| = 1057.82 kPa

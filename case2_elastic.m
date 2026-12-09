@@ -2,10 +2,16 @@ clear;
 %clc;
 
 %% GRID
-Nx = 512;
-Ny = 512;
-dx = 1e-3;
-dy = 1e-3;
+% Nx = 512;
+% Ny = 512;
+% dx = 1e-3;
+% dy = 1e-3;
+
+% For redusing simulation time
+Nx = 256;
+Ny = 256;
+dx = 2e-3;
+dy = 2e-3;
 
 kgrid = kWaveGrid(Nx, dx, Ny, dy);
 cx = Nx/2;
@@ -50,9 +56,9 @@ steel_cp = 5912;   % longitudinal wave speed
 steel_cs = 3420;   % shear wave speed
 steel_rho = 7834;
 
-rubber_cp  = 1600;
-rubber_cs  = 100;
-rubber_rho = 900;
+% rubber_cp  = 1600;
+% rubber_cs  = 100;
+% rubber_rho = 900;
 
 % MEDIUM MATRICES
 medium.sound_speed_compression = waterCp * ones(Nx,Ny);
@@ -66,9 +72,9 @@ medium.sound_speed_shear(steel_mask==1) = steel_cs;
 % absorber_mask = zeros(Nx,Ny);
 medium.density(steel_mask==1) = steel_rho;
 
-medium.sound_speed_compression(absorber_mask==1) = rubber_cp;
-medium.sound_speed_shear(absorber_mask==1) = rubber_cs;
-medium.density(absorber_mask==1) = rubber_rho;
+% medium.sound_speed_compression(absorber_mask==1) = rubber_cp;
+% medium.sound_speed_shear(absorber_mask==1) = rubber_cs;
+% medium.density(absorber_mask==1) = rubber_rho;
 
 %% What is the value of ATTENUATIONS??
 % define the absorption coefficients [dB/(MHz?2 cm)]
@@ -81,8 +87,8 @@ medium.alpha_coeff_compression(steel_mask==1)=0.5;
 medium.alpha_coeff_shear(steel_mask==1)=2;
 
 % Absorber
-medium.alpha_coeff_compression(absorber_mask==1) = 10;
-medium.alpha_coeff_shear(absorber_mask==1) = 50;
+% medium.alpha_coeff_compression(absorber_mask==1) = 10;
+% medium.alpha_coeff_shear(absorber_mask==1) = 50;
 
 %% ARC GEOMETRY
 arcSize = angleSpac*(numOfEl - 1);
