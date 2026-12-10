@@ -1,0 +1,94 @@
+
+=== A straight, 1 cell: 41 source pixels, normal [1.000 0.000] ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:01:38
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.47099s
+  starting time loop...
+  estimated simulation time 1min 48.4051s...
+  simulation completed in 57.7682s
+  total computation time 58.2522s
+  stable: 1
+  point                     vn/v0    vt/v0  vn_ns/v0  vt_ns/v0   wf err   growth
+  steel, behind source      1.273    0.015     1.314     0.000    0.593     1.06
+  source (centre)           1.309    0.019     1.229     0.000    0.540     1.03
+  water, front (1st)        1.635    0.333     1.481     0.003    0.598     1.02
+  water, front (2nd)        1.594    0.104     1.674     0.005    1.143     1.39
+
+=== B straight, 2 cells: 82 source pixels, normal [1.000 0.000] ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:02:37
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.12065s
+  starting time loop...
+  estimated simulation time 1min 16.7605s...
+  simulation completed in 55.306s
+  total computation time 55.4291s
+  stable: 1
+  point                     vn/v0    vt/v0  vn_ns/v0  vt_ns/v0   wf err   growth
+  steel, behind source      3.538    0.031     3.585     0.001    2.716     1.02
+  source (centre)           3.568    0.032     3.484     0.001    2.627     1.00
+  water, front (1st)        3.940    0.485     3.762     0.003    2.833     1.00
+  water, front (2nd)        3.862    0.191     3.969     0.013    3.227     1.22
+
+=== C 45 deg, 1 cell: 29 source pixels, normal [0.707 0.707] ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:03:32
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.058313s
+  starting time loop...
+  estimated simulation time 1min 6.5831s...
+  simulation completed in 55.3508s
+  total computation time 55.4107s
+  stable: 1
+  point                     vn/v0    vt/v0  vn_ns/v0  vt_ns/v0   wf err   growth
+  steel, behind source      0.948    0.029     0.957     0.081    0.636     1.01
+  source (centre)           0.948    0.000     0.938     0.000    0.472     1.11
+  water, front (1st)        1.011    0.569     1.017     0.443    0.583     1.04
+  water, front (2nd)        1.350    0.000     1.086     0.000    0.515     2.09
+
+=== D 45 deg, 2 cells: 57 source pixels, normal [0.707 0.707] ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:04:28
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.049414s
+  starting time loop...
+  estimated simulation time 1min 2.2481s...
+  simulation completed in 55.1451s
+  total computation time 55.1959s
+  stable: 1
+  point                     vn/v0    vt/v0  vn_ns/v0  vt_ns/v0   wf err   growth
+  steel, behind source      2.613    0.041     2.572     0.085    1.854     0.99
+  source (centre)           2.592    0.000     2.631     0.000    1.875     1.02
+  water, front (1st)        2.650    0.530     2.614     0.420    1.860     1.01
+  water, front (2nd)        2.949    0.000     2.753     0.000    1.932     1.16
+
+Saved figures_logs/additive_test.png and additive_test_results.mat

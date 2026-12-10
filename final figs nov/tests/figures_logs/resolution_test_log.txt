@@ -1,0 +1,64 @@
+
+=== dx = 0.500 mm: grid 216 x 216, wall 3 cells, source 2 cells, dt = 13.02 ns, Nt = 15358, gpuArray-single ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:50:59
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In resolution_test (line 67)] 
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 343kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 1.6773s
+  starting time loop...
+  estimated simulation time 6min 9.1197s...
+  GPU memory used: 1.6646 GB (of 95.5923 GB)
+  simulation completed in 1min 21.1218s
+  total computation time 1min 22.8074s
+  run time 81.1 s
+  stable: 1
+  wall |v_n|/v0 per cell (outer -> inner): [36.9 57.1 42.7]
+  wall spread (max-min)/mean = 44.5 %
+  water |v_n|/v0 at 0.5 / 1 / 2 / 3 mm: 52.2 / 42.5 / 44.2 / 45.3
+  water zigzag (mean |2nd difference| / mean) = 32.4 %
+
+=== dx = 0.250 mm: grid 440 x 440, wall 7 cells, source 4 cells, dt = 6.51 ns, Nt = 30715, gpuArray-single ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:52:22
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In resolution_test (line 67)] 
+  dt: 6.5115ns, t_end: 199.9957us, time steps: 30715
+  input grid size: 440 by 440 grid points (110 by 110mm)
+  maximum supported compressional frequency: 686kHz
+  maximum supported shear frequency: 6.268MHz
+  expanding computational grid...
+  computational grid size: 480 by 480 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 0.44765s
+  starting time loop...
+  estimated simulation time 6min 24.8528s...
+  GPU memory used: 1.7115 GB (of 95.5923 GB)
+  simulation completed in 2min 23.1156s
+  total computation time 2min 23.569s
+  run time 143.1 s
+  stable: 1
+  wall |v_n|/v0 per cell (outer -> inner): [85.7 96.3 91.2 94.5 92.3 94 92.5]
+  wall spread (max-min)/mean = 11.5 %
+  water |v_n|/v0 at 0.5 / 1 / 2 / 3 mm: 94.0 / 94.6 / 94.7 / 94.1
+  water zigzag (mean |2nd difference| / mean) = 1.6 %
+
+Saved figures_logs/resolution_test.png and resolution_test_results.mat

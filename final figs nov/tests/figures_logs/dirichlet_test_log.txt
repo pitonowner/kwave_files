@@ -1,0 +1,124 @@
+
+=== case 1: additive,  1 cell, ux only (dt = 13.02 ns, Nt = 15358) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:35:18
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.47596s
+  starting time loop...
+  estimated simulation time 1min 47.3521s...
+  simulation completed in 56.276s
+  total computation time 56.765s
+  stable: 1 (all finite 1, max|u| = 0.234 m/s)
+  point                                      vn/v0     vt/v0  vn_ns/v0  vt_ns/v0    wf err   growth
+  steel, 1 cell behind source (centre)       1.273     0.015     1.314     0.000     0.560     0.98
+  source (centre)                            1.309     0.019     1.229     0.000     0.560     0.99
+  water, 1 cell in front (centre)            1.635     0.333     1.481     0.003     0.864     1.21
+  water, 2 cells in front (centre)           1.594     0.104     1.674     0.005     0.861     1.31
+  source (patch edge)                        1.019     0.368     1.294     0.369     0.259     0.94
+  steel next to patch edge                   0.691     0.384     0.631     0.374     0.454     1.17
+
+=== case 2: dirichlet, 1 cell, ux only (dt = 13.02 ns, Nt = 15358) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:36:15
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.11711s
+  starting time loop...
+  estimated simulation time 1min 10.2456s...
+  simulation completed in 52.2224s
+  total computation time 52.3417s
+  stable: 1 (all finite 1, max|u| = 0.873 m/s)
+  point                                      vn/v0     vt/v0  vn_ns/v0  vt_ns/v0    wf err   growth
+  steel, 1 cell behind source (centre)       1.033     0.027     1.574     0.001     0.042     1.03
+  source (centre)                            1.000     0.021     0.852     0.001     0.000     1.00
+  water, 1 cell in front (centre)            3.215     1.901     0.848     0.012     3.748     3.13
+  water, 2 cells in front (centre)           5.926     1.900     7.016     0.012     6.490     5.27
+  source (patch edge)                        1.000     0.243     1.120     0.248     0.000     1.00
+  steel next to patch edge                   0.395     0.253     0.201     0.246     0.710     1.13
+
+=== case 3: dirichlet, 1 cell, ux + uy=0 (dt = 13.02 ns, Nt = 15358) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:37:07
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.065685s
+  starting time loop...
+  estimated simulation time 1min 5.9749s...
+  simulation completed in 53.8543s
+  total computation time 53.9217s
+  stable: 0 (all finite 0, max|u| = 3.04e+24 m/s)
+
+=== case 4: dirichlet, 2 cells, ux + uy=0 (dt = 13.02 ns, Nt = 15358) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:38:01
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.04979s
+  starting time loop...
+  estimated simulation time 59.4499s...
+  simulation completed in 54.0792s
+  total computation time 54.1306s
+  stable: 0 (all finite 0, max|u| = 1.46e+24 m/s)
+
+=== case 5: dirichlet, 2 cells, ux only (dt = 13.02 ns, Nt = 15358) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:38:55
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.18457s
+  starting time loop...
+  estimated simulation time 1min 8.2608s...
+  simulation completed in 54.0427s
+  total computation time 54.231s
+  stable: 0 (all finite 0, max|u| = 2.68e+25 m/s)
+
+=== case 6: dirichlet, 1 cell, ux + uy=0, CFL 0.3 (dt = 26.05 ns, Nt = 7679) ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 15:39:49
+  reference sound speed: 5759m/s
+  dt: 26.0462ns, t_end: 199.9826us, time steps: 7679
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.028193s
+  starting time loop...
+  estimated simulation time 28.0843s...
+  simulation completed in 26.9781s
+  total computation time 27.0076s
+  stable: 0 (all finite 0, max|u| = 3.14e+24 m/s)
+
+Saved figures_logs/dirichlet_test.png and dirichlet_test_results.mat

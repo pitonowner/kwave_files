@@ -1,0 +1,7 @@
+File: rubfoam_v3air_rho12_focus_onerun.mat
+First burst 0.050-0.550 ms (20 cycles): face velocity 4.339 m/s (cycle-to-cycle variation 1.2 %)
+  per-pixel range in first burst: 1.572 ... 7.851 m/s
+calScale: last 10 cycles 0.01784 -> first burst 0.02538 (pressures x 1.422)
+Focus peak |p| (whole run): 882.6 kPa at t = 0.172 ms
+Focus peak |p| within the first burst: 882.6 kPa
+Multiply every other pressure of this run (log, maps) by 1.422

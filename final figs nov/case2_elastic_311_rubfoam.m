@@ -22,6 +22,8 @@
 clearvars -except RUN_MODE
 if ~exist('RUN_MODE', 'var') || isempty(RUN_MODE), RUN_MODE = 'geometry'; end
 scriptDir = fileparts(mfilename('fullpath'));
+figDir = fullfile(scriptDir, 'figures_logs');   % PNG figures go here
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 fprintf('RUN_MODE = %s\n', RUN_MODE);
 
 %% GRID
@@ -296,7 +298,7 @@ for sp = 1:2
     end
 end
 drawnow;
-print(fig, fullfile(scriptDir, 'rubfoam_geometry_check.png'), '-dpng', '-r130');
+print(fig, fullfile(figDir, 'rubfoam_geometry_check.png'), '-dpng', '-r130');
 
 if strcmp(RUN_MODE, 'geometry')
     fprintf('Geometry check done. Set RUN_MODE = ''focus'', ''maxmap'' or ''onerun'' to simulate.\n');
@@ -353,7 +355,7 @@ if any(strcmp(RUN_MODE, {'focus', 'onerun'}))
     xline(t(idxLast10)*1e3, 'k--', 'last 10 cycles');
     xlabel('Time [ms]'); ylabel('Envelope [kPa]');
     title(sprintf('Focus envelope; change over last 10 cycles = %+.2f %%', 100*change));
-    print(gcf, fullfile(scriptDir, ['rubfoam_envelope_' RUN_MODE '.png']), '-dpng', '-r130');
+    print(gcf, fullfile(figDir, ['rubfoam_envelope_' RUN_MODE '.png']), '-dpng', '-r130');
 
     save(fullfile(scriptDir, ['rubfoam_focus_' RUN_MODE '.mat']), ...
          'p_focus', 't', 'env', 'change', 'Aun', 'v0', '-v7.3');
@@ -385,7 +387,7 @@ if any(strcmp(RUN_MODE, {'maxmap', 'onerun'}))
     xlabel('x [mm]'); ylabel('y [mm]');
     title(['max |p| [kPa], water only, ' winStr]);
     colormap(gray); colorbar;
-    print(gcf, fullfile(scriptDir, ['rubfoam_pmax_' RUN_MODE '.png']), '-dpng', '-r130');
+    print(gcf, fullfile(figDir, ['rubfoam_pmax_' RUN_MODE '.png']), '-dpng', '-r130');
 
     save(fullfile(scriptDir, ['rubfoam_maxmap_' RUN_MODE '.mat']), ...
          'Pabs2D', 'pMax', 'ixm', 'iym', 'winStr', '-v7.3');

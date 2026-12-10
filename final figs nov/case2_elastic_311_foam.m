@@ -28,6 +28,8 @@
 clearvars -except RUN_MODE
 if ~exist('RUN_MODE', 'var') || isempty(RUN_MODE), RUN_MODE = 'geometry'; end
 scriptDir = fileparts(mfilename('fullpath'));
+figDir = fullfile(scriptDir, 'figures_logs');   % PNG figures go here
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 calFile   = fullfile(scriptDir, 'foam_calibration.mat');
 fprintf('RUN_MODE = %s\n', RUN_MODE);
 
@@ -298,7 +300,7 @@ for sp = 1:2
     end
 end
 drawnow;
-print(fig, fullfile(scriptDir, 'foam_geometry_check.png'), '-dpng', '-r130');
+print(fig, fullfile(figDir, 'foam_geometry_check.png'), '-dpng', '-r130');
 
 if strcmp(RUN_MODE, 'geometry')
     fprintf('Geometry check done. Set RUN_MODE = ''calibrate'' or ''full'' to simulate.\n');
@@ -379,14 +381,14 @@ plot(x_vec(ixm)*1e3, y_vec(iym)*1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
 xlabel('x [mm]'); ylabel('y [mm]');
 title('2D maximum absolute pressure [kPa]');
 colormap(gray); colorbar;
-print(gcf, fullfile(scriptDir, ['foam_pmax_' RUN_MODE '.png']), '-dpng', '-r130');
+print(gcf, fullfile(figDir, ['foam_pmax_' RUN_MODE '.png']), '-dpng', '-r130');
 
 figure(6); clf;
 plot(t*1e3, p_focus/1e3, 'LineWidth', 1); hold on; grid on;
 plot(env.tc*1e3, env.a/1e3, 'r.-');
 xlabel('Time [ms]'); ylabel('Pressure [kPa]');
 title('Pressure at focus (red: per-cycle amplitude)');
-print(gcf, fullfile(scriptDir, ['foam_pfocus_' RUN_MODE '.png']), '-dpng', '-r130');
+print(gcf, fullfile(figDir, ['foam_pfocus_' RUN_MODE '.png']), '-dpng', '-r130');
 
 save(fullfile(scriptDir, ['foam_results_' RUN_MODE '.mat']), 'p_focus', 't', 'env', ...
      'Pabs2D', 'pMax', 'ixm', 'iym', 'pMaxW', 'scaleP', 'calScale', 'v_in', '-v7.3');

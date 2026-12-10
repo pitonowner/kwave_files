@@ -1,0 +1,68 @@
+RUN_MODE = onerun
+
+================ GEOMETRY / MEDIUM CHECK ================
+Grid: 1040 x 1040, dx = 0.500 mm; dt = 13.0231 ns; t_end = 3.000 ms; Nt = 230362; last 10 cycles = 19197 samples
+Rubber: alpha = 1091.5 dB/(MHz^2 cm), wavelength 31.2 mm = 62 points
+Foam:   alpha = 11369.8 dB/(MHz^2 cm), wavelength 1.50 mm = 3.0 points
+R2 = 208.0 mm (foam inner), R1 = 221.0 mm (rubber/foam), R_in = 225.0 mm (steel)
+Water voxels touching both steel and rubber: 2 at angles: [277.03 82.97] deg (arc ends at 83.0 / 277.0 deg)
+Rubber radial thickness per 1-deg sector [voxels]: min 8.1, median 8.8, max 9.0
+Voxels across rubber (180 deg ray): 9 (expected 8)
+Voxels across foam   (180 deg ray): 26 (expected 26)
+Rubber r = 221.00 ... 225.00 mm | foam r = 208.00 ... 220.99 mm
+Layer order foam -> rubber -> steel along rays every 15 deg: true
+Rubber arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Foam   arc from mask: 83.01 ... 276.99 deg (half-widths 96.99 / 96.99)
+Transducer patches span -69.86 ... 69.86 deg -> gap to layers: 13.15 deg each side
+Rubber voxels 12083, foam voxels 37752, overlap 0
+Changed voxels: 49835 | outside water: 0 | steel: 0 | source: 0 | focus: 0 | source-check sensors: 0
+Source: 1766 pixels, u_mode = additive, amplitude 0.11012 m/s; velocity-check sensors: 177 pixels
+Memory: source.ux + source.uy = 3.25 GB (single)
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition -> DataCast gpuArray-single
+=========================================================
+
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 12:21:50
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In case2_elastic_311_rubfoam_v2_fullmap (line 344)] 
+  dt: 13.0231ns, t_end: 3ms, time steps: 230362
+  input grid size: 1040 by 1040 grid points (520 by 520mm)
+  maximum supported compressional frequency: 60kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 1080 by 1080 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 19.902s
+  starting time loop...
+  estimated simulation time 46min 35.2033s...
+  GPU memory used: 5.44 GB (of 95.5923 GB)
+  simulation completed in 25min 13.7686s
+  total computation time 25min 33.6906s
+Simulation time: 25.2 min
+
+Face velocity (additive source, normal, 177 sampled source pixels, last 10 cycles):
+  input 0.11012 m/s | recorded mean 3.06507 m/s (min 1.42559, max 5.74296)
+  calScale = v0 / recorded mean = 0.03593 -> all pressures below are scaled by it
+
+Focus envelope, last 10 cycles: 341.68 -> 68.99 kPa, change = -395.26 % (min 65.98, max 341.68 kPa)
+Focus peak |p| (full run): 648.28 kPa at t = 0.172 ms
+
+Face velocity per cycle (mean over sampled pixels), every 10th cycle [m/s]:
+  [2.282 2.211 2.237 2.896 2.965 2.538 2.536 2.583 2.79 2.856 3.104 3.142]
+
+Max |p| (water only, whole run): 1189.91 kPa at x = -11.0 mm, y = 0.0 mm (r = 11.0 mm)
+Max |p| at the focus node (whole run): 648.28 kPa
+
+Max |p| per region (whole run, scaled):
+  water inside      1189.91 kPa at x =  -11.0 mm, y =    0.0 mm (r = 11.0 mm)
+  rubber             218.53 kPa at x =   14.5 mm, y = -224.5 mm (r = 225.0 mm)
+  foam                 8.76 kPa at x =   18.0 mm, y = -220.0 mm (r = 220.7 mm)
+  steel            26177.70 kPa at x =  197.5 mm, y = -112.5 mm (r = 227.3 mm)
+  water outside      581.13 kPa at x =  198.5 mm, y = -113.0 mm (r = 228.4 mm)
+  source pixels    18703.49 kPa at x =   88.5 mm, y = -209.5 mm (r = 227.4 mm)

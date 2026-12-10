@@ -1,0 +1,5 @@
+﻿# result files over GitHub's 100 MB limit (full face-velocity time series)
+final figs nov/rubfoam_v2full_focus_*.mat
+final figs nov/rubfoam_v3air*_focus_*.mat
+# run-chain status file (temporary)
+final figs nov/figures_logs/*_chain_status.txt

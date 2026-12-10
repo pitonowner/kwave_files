@@ -1,0 +1,66 @@
+
+=== source 1 cell(s) = 0.25 mm (83 pixels), dx = 0.25 mm, wall 7 cells, Nt = 30715, gpuArray-single ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 17:03:50
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In source_thickness_test (line 67)] 
+  dt: 6.5115ns, t_end: 199.9957us, time steps: 30715
+  input grid size: 440 by 440 grid points (110 by 110mm)
+  maximum supported compressional frequency: 686kHz
+  maximum supported shear frequency: 6.268MHz
+  expanding computational grid...
+  computational grid size: 480 by 480 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 1.5986s
+  starting time loop...
+  estimated simulation time 6min 24.6384s...
+  GPU memory used: 1.7271 GB (of 95.5923 GB)
+  simulation completed in 2min 28.7879s
+  total computation time 2min 30.3955s
+  run time 148.8 s, stable 1
+  overshoot: wall inner face |v_n| = 21.8 x input
+  wall per cell (outer -> inner): [15.9 27.1 20.3 25.3 21.4 24.6 21.8]
+  wall spread (max-min)/mean = 50.1 %
+  water zigzag = 10.0 %, water at 1 / 3 mm: 22.7 / 22.9
+  steadiness: inner face, last 3 cycles / cycles 2-4 = 1.004
+  along the patch (inner face): centre 21.8, mean 20.2, min 16.0, max 21.8, edge 16.1; 5 mm outside 8.4
+
+=== source 4 cell(s) = 1.00 mm (332 pixels), dx = 0.25 mm, wall 7 cells, Nt = 30715, gpuArray-single ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 17:06:21
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In source_thickness_test (line 67)] 
+  dt: 6.5115ns, t_end: 199.9957us, time steps: 30715
+  input grid size: 440 by 440 grid points (110 by 110mm)
+  maximum supported compressional frequency: 686kHz
+  maximum supported shear frequency: 6.268MHz
+  expanding computational grid...
+  computational grid size: 480 by 480 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 0.45514s
+  starting time loop...
+  estimated simulation time 3min 19.2758s...
+  GPU memory used: 1.7877 GB (of 95.5923 GB)
+  simulation completed in 2min 25.2825s
+  total computation time 2min 25.7416s
+  run time 145.3 s, stable 1
+  overshoot: wall inner face |v_n| = 92.5 x input
+  wall per cell (outer -> inner): [85.7 96.3 91.2 94.5 92.3 94 92.5]
+  wall spread (max-min)/mean = 11.5 %
+  water zigzag = 1.6 %, water at 1 / 3 mm: 94.6 / 94.1
+  steadiness: inner face, last 3 cycles / cycles 2-4 = 1.004
+  along the patch (inner face): centre 92.5, mean 85.0, min 68.5, max 92.5, edge 68.9; 5 mm outside 34.4
+
+Saved figures_logs/source_thickness_test.png and source_thickness_test_results.mat

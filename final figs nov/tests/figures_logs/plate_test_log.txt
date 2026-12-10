@@ -1,0 +1,122 @@
+
+=== P1 in wall, 2 cells, air behind: 82 source pixels, rows [106 107], wall rows 106..108 ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:16:25
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 343kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.56536s
+  starting time loop...
+  estimated simulation time 1min 56.8381s...
+  simulation completed in 57.6808s
+  total computation time 58.265s
+  stable: 1
+  point                     vn/v0    vt/v0   wf err   growth
+  source (outer row)       34.390    0.001   48.774     1.04
+  wall outer face          34.390    0.001   48.774     1.04
+  wall inner face          40.704    0.004   53.453     1.01
+  water, 1 cell front      51.851    0.033   62.124     1.01
+  water, 2 cells front     41.407    0.021   53.105     1.00
+
+=== P2 in wall, 1 cell, air behind: 41 source pixels, rows 106, wall rows 106..108 ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:17:24
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 343kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.12041s
+  starting time loop...
+  estimated simulation time 1min 10.8686s...
+  simulation completed in 54.7051s
+  total computation time 54.8288s
+  stable: 1
+  point                     vn/v0    vt/v0   wf err   growth
+  source (outer row)       18.241    0.001   24.738     1.14
+  wall outer face          18.241    0.001   24.738     1.14
+  wall inner face          17.764    0.002   24.500     1.02
+  water, 1 cell front      28.471    0.016   33.072     1.02
+  water, 2 cells front     17.883    0.010   24.207     1.00
+
+=== P3 added layer, 1 cell, air behind: 41 source pixels, rows 105, wall rows 106..108 ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:18:19
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 343kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.058897s
+  starting time loop...
+  estimated simulation time 1min 6.4089s...
+  simulation completed in 54.9035s
+  total computation time 54.9651s
+  stable: 1
+  point                     vn/v0    vt/v0   wf err   growth
+  source (outer row)       13.013    0.001   19.511     1.07
+  wall outer face          30.749    0.000   34.266     1.01
+  wall inner face          25.945    0.001   29.976     1.00
+  water, 1 cell front      14.424    0.017   20.629     1.04
+  water, 2 cells front     22.804    0.008   27.062     1.00
+
+=== P4 added layer, 2 cells, air behind: 82 source pixels, rows [104 105], wall rows 106..108 ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:19:14
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 343kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.058917s
+  starting time loop...
+  estimated simulation time 1min 4.4637s...
+  simulation completed in 54.4762s
+  total computation time 54.5377s
+  stable: 1
+  point                     vn/v0    vt/v0   wf err   growth
+  source (outer row)       21.858    0.001   33.642     1.23
+  wall outer face          25.049    0.002   36.136     1.07
+  wall inner face          27.189    0.001   37.687     1.06
+  water, 1 cell front      34.052    0.036   42.245     1.01
+  water, 2 cells front     25.333    0.002   35.706     1.00
+
+=== P5 in wall, 2 cells, water behind: 82 source pixels, rows [106 107], wall rows 106..108 ===
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 16:20:08
+  reference sound speed: 5759m/s
+  dt: 13.0231ns, t_end: 199.9957us, time steps: 15358
+  input grid size: 216 by 216 grid points (108 by 108mm)
+  maximum supported compressional frequency: 1.48MHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 256 by 256 grid points
+  casting variables to single type...
+  precomputation completed in 0.21178s
+  starting time loop...
+  estimated simulation time 1min 10.1471s...
+  simulation completed in 54.3554s
+  total computation time 54.5715s
+  stable: 1
+  point                     vn/v0    vt/v0   wf err   growth
+  source (outer row)       39.463    0.004   45.384     1.01
+  wall outer face          39.463    0.004   45.384     1.01
+  wall inner face          39.462    0.004   45.384     1.01
+  water, 1 cell front      36.102    0.045   42.406     1.01
+  water, 2 cells front     34.853    0.008   41.026     1.01
+
+Saved figures_logs/plate_test.png and plate_test_results.mat
