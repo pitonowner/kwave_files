@@ -1,0 +1,75 @@
+RUN_MODE = onerun, DX = 0.250 mm, AIR_RHO = 12, tag rubfoam_v3air_rho12_dx0.25_
+CFL = 0.0750
+Pre-scaling: AMP = 0.01158 from D:\kwavefolder_dmitriibe\final figs nov\code\rubfoam_v3air_rho12_dx0.25_calibration.mat (input amplitude 0.00128 m/s)
+
+================ GEOMETRY / MEDIUM CHECK ================
+Grid: 2120 x 2120, dx = 0.250 mm; dt = 3.2558 ns; t_end = 3.000 ms; Nt = 921442; last 10 cycles = 76787 samples
+Rubber: alpha = 1091.5 dB/(MHz^2 cm), wavelength 31.2 mm = 125 points
+Foam:   alpha = 11369.8 dB/(MHz^2 cm), wavelength 1.50 mm = 6.0 points
+R2 = 208.0 mm (foam inner), R1 = 221.0 mm (rubber/foam), R_in = 225.0 mm (steel)
+Water voxels touching both steel and rubber: 2 at angles: [277.02 82.98] deg (arc ends at 83.0 / 277.0 deg)
+Rubber radial thickness per 1-deg sector [voxels]: min 16.0, median 16.9, max 17.0
+Voxels across rubber (180 deg ray): 17 (expected 16)
+Voxels across foam   (180 deg ray): 52 (expected 52)
+Rubber r = 221.00 ... 225.00 mm | foam r = 208.00 ... 221.00 mm
+Layer order foam -> rubber -> steel along rays every 15 deg: true
+Rubber arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Foam   arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Transducer patches span -69.94 ... 69.94 deg -> gap to layers: 13.06 deg each side
+Rubber voxels 48297, foam voxels 151064, overlap 0
+Changed voxels: 199361 | outside water: 0 | steel: 0 | source: 0 | focus: 0 | source-check sensors: 0
+Wall: 1.70 mm = 6.8 cells (R_in 225.0, Rout 226.70 mm) | outside: air c = 343 m/s, rho = 12 kg/m^3, 1911107 voxels
+Steel cells across the wall at 0/90/180 deg: 6 / 6 / 6
+Source: 7056 pixels, u_mode = additive, amplitude 0.11012 m/s; velocity-check sensors: 706 pixels
+Memory: source.ux + source.uy = 52.01 GB (single)
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition -> DataCast gpuArray-single
+=========================================================
+
+source.ux: 7056 x 921442 = 6.5e+09 elements > 2^31 -> pstdElastic2D_cpusrc (signals in host memory)
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 19:06:47
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_cpusrc (line 388)
+In case2_elastic_311_rubfoam_v3_air (line 422)] 
+  dt: 3.2558ns, t_end: 3ms, time steps: 921442
+  input grid size: 2120 by 2120 grid points (530 by 530mm)
+  maximum supported compressional frequency: 120kHz
+  maximum supported shear frequency: 6.268MHz
+  expanding computational grid...
+  computational grid size: 2160 by 2160 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 5min 15.6883s
+  starting time loop...
+  estimated simulation time 3hours 44min 43.2765s...
+  GPU memory used: 9.815 GB (of 95.5923 GB)
+  simulation completed in 3hours 11min 29.8184s
+  total computation time 3hours 16min 45.5832s
+Simulation time: 191.5 min
+
+Face velocity, first burst 0.050-0.550 ms (20 cycles, 706 sampled pixels): 0.11011 m/s (input amplitude 0.00128 m/s, AMP = 0.01158)
+  cycle-to-cycle variation 1.0 %, per-pixel range 0.0322 ... 0.2445 m/s
+  pre-scaled: first-burst face velocity / target v0 = 1.000 (should be ~1); no post-scaling
+  last 10 cycles: 0.16072 m/s (1.46 x target; changes with the echoes)
+
+Focus envelope, last 10 cycles: 679.06 -> 195.83 kPa, change = -246.76 % (min 173.30, max 679.06 kPa)
+Focus peak |p| (full run): 903.80 kPa at t = 0.172 ms
+
+Face velocity per cycle (mean over sampled pixels), every 10th cycle [m/s]:
+  [0.112 0.11 0.11 0.174 0.176 0.154 0.15 0.136 0.103 0.1 0.149 0.158]
+Focus particle velocity: peak |u| = 1.1277 m/s at t = 1.038 ms; last cycle amplitude 1.0053 m/s (plane-wave p/(rho c) = 0.1306 m/s)
+
+Max |p| (water only, whole run): 2068.20 kPa at x = -10.5 mm, y = 0.0 mm (r = 10.5 mm)
+Max |p| at the focus node (whole run): 903.80 kPa
+
+Max |p| per region (whole run, scaled):
+  water inside      2068.20 kPa at x =  -10.5 mm, y =    0.0 mm (r = 10.5 mm)
+  rubber              77.07 kPa at x =   27.2 mm, y = -223.2 mm (r = 224.9 mm)
+  foam                 4.82 kPa at x =   25.0 mm, y =  206.5 mm (r = 208.0 mm)
+  steel            51276.91 kPa at x =  220.7 mm, y =  -46.5 mm (r = 225.6 mm)
+  air outside         95.29 kPa at x =  146.3 mm, y = -173.3 mm (r = 226.7 mm)
+  source pixels    41756.20 kPa at x =  221.3 mm, y =  -46.5 mm (r = 226.1 mm)

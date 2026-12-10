@@ -1,0 +1,26 @@
+RUN_MODE = geometry, DX = 0.250 mm, AIR_RHO = 12, tag rubfoam_v3air_rho12_dx0.25_
+
+================ GEOMETRY / MEDIUM CHECK ================
+Grid: 2120 x 2120, dx = 0.250 mm; dt = 6.5115 ns; t_end = 3.000 ms; Nt = 460722; last 10 cycles = 38393 samples
+Rubber: alpha = 1091.5 dB/(MHz^2 cm), wavelength 31.2 mm = 125 points
+Foam:   alpha = 11369.8 dB/(MHz^2 cm), wavelength 1.50 mm = 6.0 points
+R2 = 208.0 mm (foam inner), R1 = 221.0 mm (rubber/foam), R_in = 225.0 mm (steel)
+Water voxels touching both steel and rubber: 2 at angles: [277.02 82.98] deg (arc ends at 83.0 / 277.0 deg)
+Rubber radial thickness per 1-deg sector [voxels]: min 16.0, median 16.9, max 17.0
+Voxels across rubber (180 deg ray): 17 (expected 16)
+Voxels across foam   (180 deg ray): 52 (expected 52)
+Rubber r = 221.00 ... 225.00 mm | foam r = 208.00 ... 221.00 mm
+Layer order foam -> rubber -> steel along rays every 15 deg: true
+Rubber arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Foam   arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Transducer patches span -69.94 ... 69.94 deg -> gap to layers: 13.06 deg each side
+Rubber voxels 48297, foam voxels 151064, overlap 0
+Changed voxels: 199361 | outside water: 0 | steel: 0 | source: 0 | focus: 0 | source-check sensors: 0
+Wall: 1.70 mm = 6.8 cells (R_in 225.0, Rout 226.70 mm) | outside: air c = 343 m/s, rho = 12 kg/m^3, 1911107 voxels
+Steel cells across the wall at 0/90/180 deg: 6 / 6 / 6
+Source: 7056 pixels, u_mode = additive, amplitude 0.11012 m/s; velocity-check sensors: 706 pixels
+Memory: source.ux + source.uy = 26.01 GB (single)
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition -> DataCast gpuArray-single
+=========================================================
+
+Geometry check done. Set RUN_MODE = 'focus', 'maxmap' or 'onerun' to simulate.

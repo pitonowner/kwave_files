@@ -3,3 +3,6 @@ final figs nov/rubfoam_v2full_focus_*.mat
 final figs nov/rubfoam_v3air*_focus_*.mat
 # run-chain status file (temporary)
 final figs nov/figures_logs/*_chain_status.txt
+
+final figs nov/*Pabs3D*.mat
+final figs nov/rubfoam3D*_focus_*.mat

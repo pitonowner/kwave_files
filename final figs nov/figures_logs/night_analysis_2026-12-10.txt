@@ -1,0 +1,58 @@
+NIGHT RUN ANALYSIS - 2026-12-10
+================================
+Setup: 450 mm steel vessel, 8 transducers 40 kHz, 4 mm EPDM rubber + 13 mm foam on arc +-97 deg
+opposite the array, wall 1.7 mm, outside air (rho = 12). All results are scaled to the same
+first-burst face velocity v0 = 0.1101 m/s (pre-scaled AMP from each grid's own calibration,
+checked after the run: face velocity / v0 = 1.000).
+
+1. 2D GRID CONVERGENCE (with rubber + foam, t_end 3 ms)
+------------------------------------------------------
+                         dx 1.0 mm   dx 0.5 mm   dx 0.25 mm   0.25 vs 0.5
+ water max |p| [kPa]       1070        2024        2068         +2.2 %
+   location               x=-11 mm    x=-11 mm    x=-10.5 mm   same
+ focus peak |p| [kPa]       454         883         904          +2.4 %
+   time                               0.172 ms    0.172 ms     same
+ rubber max [kPa]                      64          77
+ foam max [kPa]                        5.9         4.8
+ air outside max [kPa]       78         50          95
+ steel max [MPa]            0.34       18.7        51.3  (at source pixels, additive-source artefact)
+ run time (dx 0.25)                                3 h 17 min (CFL 0.075, CPU-held source;
+                                                   4x the steps x 4x the cells of dx 0.5)
+
+ Conclusion: dx 0.5 mm and dx 0.25 mm agree within ~2 % in the water (peak value, position,
+ focus time history). dx 1.0 mm underestimates the water pressures by ~2x (wall = 1 cell,
+ additive source poorly resolved) and should not be used for absolute values.
+ => OPTIMUM 2D GRID: dx = 0.5 mm (converged, far cheaper than 0.25 mm).
+ Steel / source-pixel maxima are not converged (they are dominated by the additive source
+ cells) - do not use them as physical stress values.
+
+2. WITH vs WITHOUT ABSORBER LAYERS (dx 0.5 mm)
+----------------------------------------------
+                         with rubber+foam   steel only
+ water max |p| [kPa]        2024 (x=-11)    1740 (x=+5)
+ focus peak |p| [kPa]        883 (0.17 ms)  1425 (2.03 ms)
+ steel max [MPa]             18.7           10.4
+ air outside [kPa]           50             26
+ Water maximum is ~16 % higher WITH layers (but at a node 11 mm off-centre, early);
+ the focus itself builds higher without layers (late reverberation build-up at 2 ms,
+ the layers absorb the reverberation).
+
+3. FIXES MADE DURING THE NIGHT
+------------------------------
+ - dx 0.25 mm calibration went NaN at CFL 0.15 (step 212, in the rubber): Kelvin-Voigt
+   absorption has a diffusion-type stability limit (dt ~ dx^2). CFL now scales
+   automatically: CFL = 0.15*min(1, dx/0.5 mm) -> 0.075 at dx 0.25. A 'stabtest' mode was added.
+ - dx 0.25 mm source signals (7056 x 921442 = 6.5e9 elements) exceed the 2^31 GPU array
+   limit -> new solver copy pstdElastic2D_cpusrc.m (k-Wave root, copy in code/kwave_patch)
+   keeps source.ux/uy in host RAM and sends one column per step. Verified bit-identical to
+   pstdElastic2D on a small test.
+ - NOLAYERS switch (steel-only case), CFL_IN override, onerun plots (no red circle,
+   focus particle-velocity figure).
+
+4. 3D
+-----
+ 3D at dx 0.5 mm needs ~180 GB of GPU memory (does not fit the 96 GB card); dx 1 mm is
+ the only feasible grid (8.5e7 points, ~35 GB, ~0.8 s/step). New script
+ case2_elastic_311_rubfoam_3D.m, onerun at dx 1 mm started 20:17 - results are added below
+ when it finishes. Caveat: from the 2D study, dx 1 mm underestimates water pressures by ~2x;
+ the peak position/pattern is more reliable than its absolute value.

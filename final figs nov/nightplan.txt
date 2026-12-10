@@ -1,0 +1,41 @@
+NIGHT PLAN 2026-12-10 / 11 (night mode: runs start without asking)
+Status files: figures_logs\rubfoam_v3air_rho12_dx0.25_chain_status.txt
+              figures_logs\night_extras_chain_status.txt
+
+RUNNING NOW
+ 1. 2D dx 0.25 mm, air rho 12 (night_run_dx025.ps1)
+    18:20 first attempt blew up (NaN): CFL 0.15 too large at dx 0.25 for the
+          Kelvin-Voigt absorption (rubber); stabtest: CFL 0.15 NaN at step 212,
+          CFL 0.075 stable -> script now uses CFL = 0.15*dx/0.5mm
+    a. calibrate (first burst)                     - DONE 18:57, AMP = 0.01158
+    b. onerun 3 ms, pre-scaled                     - 19:03 failed: source signals
+       7056 x 921442 = 6.5e9 elements > GPU limit 2^31 per array -> new patched
+       solver pstdElastic2D_cpusrc (signals in host RAM, verified bit-identical
+       on a test case; copy in code\kwave_patch\) - restarted 19:13, est. 3.7 h
+ 2. 2D extras in parallel on the same GPU (night_extras.ps1), one after another:
+    a. dx 0.5 mm with rubber+foam, onerun pre-scaled - STOPPED 18:46: the user's own
+       run (FolderRun, 18:37) already produced it (focus 882.6 kPa, water max 2024 kPa)
+    b. dx 0.5 mm STEEL ONLY (NOLAYERS = true)      -> answers: is the water max
+       higher with or without the absorber layers?
+    c. dx 1 mm calibrate + onerun                  -> error of a coarse grid (3D can only afford ~1 mm)
+    d. 3D timing tests (150 steps): dx 1 mm and dx 0.85 mm
+
+    RESULTS SO FAR (2D, all scaled to first-burst face velocity v0):
+      dx 0.5 with layers: water max 2024 kPa, focus 883, steel 18.7 MPa (user's run)
+      dx 0.5 steel only : water max 1740 kPa, focus 1425, steel 10.4 MPa
+      dx 1.0 with layers: water max 1070 kPa, focus 454  -> 1 mm about 2x too low
+      3D timing dx 1 mm: stable, 0.81 s/step (GPU shared) -> 1.2 ms ~ 10 h;
+      dx 0.85 mm would be ~20 h -> stopped
+ 3. 3D run dx 1 mm, T_END 1.2 ms (night_run_3D.ps1) - started 20:20, est. 7-10 h
+
+AFTER THE RUNS
+ 3. Log with result analysis (figures_logs\night_analysis_2026-12-10.txt):
+    dx 0.25 vs 0.5 vs 1 mm; with vs without layers; focus, water max, steel, air
+ 4. Commit + push (scripts, logs, figures) to github br_kwave
+ 5. Choose the grid: 2D answer (0.25 or 0.5). For 3D neither fits the 96 GB GPU
+    (0.5 mm needs ~180 GB, 0.25 mm ~1.4 TB) -> finest grid that fits and finishes
+    by morning (1 mm or 0.85 mm, from the timing tests)
+ 6. 3D run (case2_elastic_311_rubfoam_3D.m, onerun): global peak pressure in water
+    with x, y, z coordinates; XY slice at z of the peak (+ XZ / YZ slices)
+ 7. Success -> second commit + push with 3D results.
+    Failure -> commit + push a log of what went wrong.

@@ -1,0 +1,41 @@
+RUN_MODE = timing, DX = 1.000 mm, AIR_RHO = 12, T_END = 1.200 ms, tag rubfoam3D_rho12_dx1_
+CFL = 0.1500
+
+================ 3D GEOMETRY / MEDIUM CHECK ================
+Grid 464 x 464 x 296 (+PML 20 -> 8.53e+07 points), dx = 1.000 mm; dt = 26.046 ns; t_end = 0.010 ms; Nt = 401
+x,y: -232.0 ... 231.0 mm | z: -148.8 ... 146.1 mm (inner bottom -140.0, water surface 140.0, transducers -30.0 mm)
+Voxels: water 44529240 (water only 41033160), steel 828937, rubber 853160, foam 2642920, air 18369439
+Steel cells across the side wall at 0 / 180 deg (transducer height): 1 / 1; bottom plate: 1
+Rubber / foam cells on the 180 deg ray: 5 / 13 (expected 4 / 13)
+Source: 18380 voxels ([2266 2319 2266 2339 2339 2266 2319 2266] per element), all in steel: 1, z span -56.9 ... -2.9 mm
+Disc area check: 2376 surface cells per element expected (pi a^2/dx^2)
+Focus voxel: (0.0, 0.0, -29.9) mm; face-velocity sensors: 1838
+Memory estimate: fields ~25.6 GB + source signals 0.1 GB + recorded series 0.0 GB = 25.7 GB
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, available 100.9 GB
+============================================================
+
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 20:11:01
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D (line 443)
+In case2_elastic_311_rubfoam_3D (line 216)] 
+  dt: 26.0462ns, t_end: 10.4185us, time steps: 401
+  input grid size: 464 by 464 by 296 grid points (464 by 464 by 296mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 504 by 504 by 336 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 19.5533s
+  starting time loop...
+  estimated simulation time 5min 28.5628s...
+  GPU memory used: 31.6588 GB (of 95.5923 GB)
+  simulation completed in 5min 24.8108s
+  total computation time 5min 44.378s
+Simulation time: 5.4 min (0.811 s per step)
+TIMING: 0.811 s per step (incl. precomputation) -> T_END = 1.20 ms (46072 steps) ~ 10.4 h

@@ -1,0 +1,54 @@
+RUN_MODE = calibrate, DX = 1.000 mm, AIR_RHO = 12, tag rubfoam_v3air_rho12_dx1_
+CFL = 0.1500
+
+================ GEOMETRY / MEDIUM CHECK ================
+Grid: 520 x 520, dx = 1.000 mm; dt = 26.0462 ns; t_end = 0.575 ms; Nt = 22077; last 10 cycles = 9598 samples
+Rubber: alpha = 1091.5 dB/(MHz^2 cm), wavelength 31.2 mm = 31 points
+Foam:   alpha = 11369.8 dB/(MHz^2 cm), wavelength 1.50 mm = 1.5 points
+R2 = 208.0 mm (foam inner), R1 = 221.0 mm (rubber/foam), R_in = 225.0 mm (steel)
+Water voxels touching both steel and rubber: 2 at angles: [277.16 82.84] deg (arc ends at 83.0 / 277.0 deg)
+Rubber radial thickness per 1-deg sector [voxels]: min 3.9, median 4.7, max 5.0
+Voxels across rubber (180 deg ray): 5 (expected 4)
+Voxels across foam   (180 deg ray): 13 (expected 13)
+Rubber r = 221.00 ... 225.00 mm | foam r = 208.00 ... 220.99 mm
+Layer order foam -> rubber -> steel along rays every 15 deg: true
+Rubber arc from mask: 83.00 ... 277.00 deg (half-widths 97.00 / 97.00)
+Foam   arc from mask: 83.01 ... 276.99 deg (half-widths 96.99 / 96.99)
+Transducer patches span -69.80 ... 69.80 deg -> gap to layers: 13.20 deg each side
+Rubber voxels 3047, foam voxels 9439, overlap 0
+Changed voxels: 12486 | outside water: 0 | steel: 0 | source: 0 | focus: 0 | source-check sensors: 0
+Wall: 1.70 mm = 1.7 cells (R_in 225.0, Rout 226.70 mm) | outside: air c = 343 m/s, rho = 12 kg/m^3, 108983 voxels
+Steel cells across the wall at 0/90/180 deg: 1 / 1 / 1
+Source: 426 pixels, u_mode = additive, amplitude 0.11012 m/s; velocity-check sensors: 43 pixels
+Memory: source.ux + source.uy = 0.08 GB (single)
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition -> DataCast gpuArray-single
+=========================================================
+
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 19:31:03
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In case2_elastic_311_rubfoam_v3_air (line 424)] 
+  dt: 26.0462ns, t_end: 574.9957us, time steps: 22077
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 2.0271s
+  starting time loop...
+  estimated simulation time 10min 25.2339s...
+  GPU memory used: 1.8248 GB (of 95.5923 GB)
+  simulation completed in 6min 3.093s
+  total computation time 6min 5.1452s
+Simulation time: 6.1 min
+
+Face velocity, first burst 0.050-0.550 ms (20 cycles, 43 sampled pixels): 3.33481 m/s (input amplitude 0.11012 m/s, AMP = 1.00000)
+  cycle-to-cycle variation 3.4 %, per-pixel range 0.7579 ... 6.2460 m/s
+CALIBRATION: AMP = 0.03302 (face velocity per unit input = 30.28) saved to D:\kwavefolder_dmitriibe\final figs nov\code\rubfoam_v3air_rho12_dx1_calibration.mat

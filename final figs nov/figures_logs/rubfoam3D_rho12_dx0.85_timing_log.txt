@@ -1,0 +1,32 @@
+RUN_MODE = timing, DX = 0.850 mm, AIR_RHO = 12, T_END = 1.200 ms, tag rubfoam3D_rho12_dx0.85_
+CFL = 0.1500
+
+================ 3D GEOMETRY / MEDIUM CHECK ================
+Grid 548 x 548 x 344 (+PML 20 -> 1.33e+08 points), dx = 0.850 mm; dt = 22.139 ns; t_end = 0.009 ms; Nt = 402
+x,y: -232.9 ... 232.1 mm | z: -147.1 ... 144.5 mm (inner bottom -140.0, water surface 140.0, transducers -30.0 mm)
+Voxels: water 72429021 (water only 66747191), steel 1545838, rubber 1390025, foam 4291805, air 29329717
+Steel cells across the side wall at 0 / 180 deg (transducer height): 2 / 2; bottom plate: 2
+Rubber / foam cells on the 180 deg ray: 5 / 15 (expected 5 / 15)
+Source: 31686 voxels ([4036 3867 4036 3904 3904 4036 3867 4036] per element), all in steel: 1, z span -57.0 ... -2.6 mm
+Disc area check: 3288 surface cells per element expected (pi a^2/dx^2)
+Focus voxel: (0.0, 0.0, -29.8) mm; face-velocity sensors: 3169
+Memory estimate: fields ~39.8 GB + source signals 0.1 GB + recorded series 0.0 GB = 40.0 GB
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, available 100.9 GB
+============================================================
+
+Running k-Wave elastic simulation...
+  start time: 10-Dec-2026 20:17:22
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D (line 443)
+In case2_elastic_311_rubfoam_3D (line 216)] 
+  dt: 22.1393ns, t_end: 8.8778us, time steps: 402
+  input grid size: 548 by 548 by 344 grid points (465.8 by 465.8 by 292.4mm)
+  maximum supported compressional frequency: 35.2941kHz
+  maximum supported shear frequency: 1.8435MHz
+  expanding computational grid...
+  computational grid size: 588 by 588 by 384 grid points

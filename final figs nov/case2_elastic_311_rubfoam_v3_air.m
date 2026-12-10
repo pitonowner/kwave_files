@@ -8,6 +8,22 @@
 %       set AIR_RHO before calling, e.g.  AIR_RHO = 12; RUN_MODE = 'onerun'; ...
 %   - output files rubfoam_v3air_* (rho = 1.2) or rubfoam_v3air_rho12_* etc.
 %
+% Grid spacing and pre-scaling (added 2026-12-10):
+%   - DX (set before calling): grid step, default 0.5e-3; 0.25e-3 gives 7 cells
+%     across the 1.7 mm wall (no cell-to-cell zigzag, see tests/resolution_test.m).
+%     Domain stays ~520 mm; output tag gets _dx0.25 etc. when DX ~= 0.5 mm.
+%   - RUN_MODE = 'calibrate': 0.55 ms run (first burst, before the first echo
+%     returns to the transducer wall). Saves AMP = v0 / (first-burst face
+%     velocity per unit input) to <tag>calibration.mat.
+%   - other modes: if <tag>calibration.mat exists, the INPUT is multiplied by AMP
+%     (pre-scaling) and the results are not post-scaled; the first-burst face
+%     velocity is printed as a check (should be ~v0). Without a calibration
+%     file the results are post-scaled with the first-burst face velocity.
+%   - the face velocity is saved only as per-cycle amplitudes (Aun_cyc), not as
+%     the full time series (that was ~300 MB per run).
+%   Typical use:  DX = 0.25e-3; AIR_RHO = 12; RUN_MODE = 'calibrate'; case2_elastic_311_rubfoam_v3_air
+%                 DX = 0.25e-3; AIR_RHO = 12; RUN_MODE = 'onerun';    case2_elastic_311_rubfoam_v3_air
+%
 % v2_fullmap extras kept (RUN_MODE = 'onerun'):
 %   - max |p| over the whole run for the FULL domain (water inside, rubber,
 %     foam, steel, air outside), saved unmasked + region masks, and plotted
@@ -36,8 +52,8 @@
 %   'geometry' - build the model, run the checks, plot medium.density. No simulation.
 %   'focus'    - 3 ms run: p at the focus for the full run (+ u at every 10th
 %                source pixel, for the face-velocity scaling)
-%   'maxmap'   - 3 ms run: max |p| map over the last 10 cycles only (water mask)
-%                NOT scaled (no face velocity recorded): raw values for input v0
+%   'maxmap'   - 3 ms run: max |p| map over the last 10 cycles only (water mask);
+%                correct only with a calibration file (pre-scaled), else raw
 %   'onerun'   - one 3 ms run: focus p for the full run + max |p| map over the
 %                WHOLE run (k-Wave's record_start_index applies to every
 %                recorded quantity, so one run cannot do both exactly)
@@ -49,20 +65,26 @@
 %   - t_end = 3 ms; sensor setup per RUN_MODE (see above)
 %   - 'DataCast' = 'gpuArray-single' if a CUDA GPU is usable, else 'single'
 
-clearvars -except RUN_MODE AIR_RHO
+clearvars -except RUN_MODE AIR_RHO DX NOLAYERS CFL_IN
 if ~exist('RUN_MODE', 'var') || isempty(RUN_MODE), RUN_MODE = 'geometry'; end
 if ~exist('AIR_RHO', 'var') || isempty(AIR_RHO), AIR_RHO = 1.2; end   % [kg/m^3]
+if ~exist('DX', 'var') || isempty(DX), DX = 0.5e-3; end                % [m]
+if ~exist('NOLAYERS', 'var') || isempty(NOLAYERS), NOLAYERS = false; end   % true: steel only, no rubber/foam
 if AIR_RHO == 1.2, outTag = 'rubfoam_v3air_'; else, outTag = sprintf('rubfoam_v3air_rho%g_', AIR_RHO); end
+if abs(DX - 0.5e-3) > 1e-9, outTag = sprintf('%sdx%g_', outTag, DX*1e3); end
+if NOLAYERS, outTag = [outTag 'nolayers_']; end
 scriptDir = fileparts(mfilename('fullpath'));
 figDir = fullfile(scriptDir, 'figures_logs');   % PNG figures go here
 if ~exist(figDir, 'dir'), mkdir(figDir); end
-fprintf('RUN_MODE = %s\n', RUN_MODE);
+calFile = fullfile(scriptDir, [outTag 'calibration.mat']);
+FB_WIN = [2/40e3, 0.55e-3];                     % first burst [s]: before the first echo is back
+fprintf('RUN_MODE = %s, DX = %.3f mm, AIR_RHO = %g, tag %s\n', RUN_MODE, DX*1e3, AIR_RHO, outTag);
 
-%% GRID
-Nx = 1040;
-Ny = 1040;
-dx = 0.5e-3;
-dy = 0.5e-3;
+%% GRID (~520 mm domain; Nx + 2*PML with prime factors <= 7 for fast FFTs)
+dx = DX;  dy = DX;
+Nx = round(0.52/dx);
+while max(factor(Nx + 40)) > 7, Nx = Nx + 1; end
+Ny = Nx;
 kgrid = kWaveGrid(Nx, dx, Ny, dy);
 
 %% Transdusers
@@ -147,6 +169,10 @@ tol = 1e-6*dx;                   % round-off guard: nodes exactly on R1/R2/R_in
 % nodes lying exactly on r = R_in (x or y axis) do not stay as a water gap
 rub_mask  = (r >= R1 - tol) & inArc & water_mask;
 foam_mask = (r >= R2 - tol & r < R1 - tol)   & inArc & water_mask;   % foam moved 4 mm inward
+if NOLAYERS                       % steel only: all water, no absorber layers
+    rub_mask(:) = false;  foam_mask(:) = false;
+    fprintf('NOLAYERS = true: no rubber / foam (steel wall only)\n');
+end
 
 medium.sound_speed_compression(rub_mask) = c_rub;
 medium.sound_speed_shear(rub_mask)       = 0;
@@ -165,7 +191,15 @@ waterOnly_mask = water_mask & ~rub_mask & ~foam_mask;
 
 %% TIME ARRAY
 t_end = 3e-3;
-CFL = 0.15;                              % 0.3 is unstable with the lossy rubber
+if strcmp(RUN_MODE, 'calibrate'), t_end = FB_WIN(2) + 1/f0; end   % first burst only
+if strcmp(RUN_MODE, 'stabtest'), t_end = 0.1e-3; end                % short stability check
+% CFL: 0.3 is unstable with the lossy rubber at dx = 0.5 mm, 0.15 is stable.
+% The Kelvin-Voigt absorption term is diffusion-like (stable dt ~ dx^2), the
+% CFL limit only ~ dx, so the CFL number has to shrink ~ dx for finer grids
+% (dx = 0.25 mm at CFL 0.15 blew up). Override with CFL_IN.
+CFL = 0.15 * min(1, dx/0.5e-3);
+if exist('CFL_IN', 'var') && ~isempty(CFL_IN), CFL = CFL_IN; end
+fprintf('CFL = %.4f\n', CFL);
 kgrid.makeTime(max(medium.sound_speed_compression(:)), CFL, t_end);
 t  = kgrid.t_array;
 Nt = numel(t);
@@ -197,12 +231,27 @@ focus_xy = [0 0];
 focus_mask = false(Nx, Ny);
 focus_mask(ixf, iyf) = true;
 
-%% SOURCE SIGNAL: additive, input 0.1101 m/s along the local inward normal
-% (results are rescaled after the run to a face velocity of v0)
+%% SOURCE SIGNAL: additive, along the local inward normal
+% input amplitude = AMP * v0; AMP from the calibration file (pre-scaling) so
+% that the first-burst face velocity is v0; AMP = 1 in 'calibrate' mode or
+% when no calibration file exists (then post-scaled with the first burst)
 wallDispAmp = 4.3814e-7;               % COMSOL calibrated face displacement d0 [m]
-v0 = 2*pi*f0*wallDispAmp;              % 0.1101 m/s
+v0 = 2*pi*f0*wallDispAmp;              % 0.1101 m/s target face velocity
 source.u_mode = 'additive';            % 'dirichlet' is unstable in pstdElastic2D here
-sourceSig = single(v0 * sin(2*pi*f0*t));
+AMP = 1;
+if ~any(strcmp(RUN_MODE, {'calibrate', 'geometry'}))
+    if exist(calFile, 'file')
+        Ccal = load(calFile);
+        if abs(Ccal.dx - dx) > 1e-12 || Ccal.AIR_RHO ~= AIR_RHO
+            error('Calibration file %s was made for another dx / AIR_RHO.', calFile);
+        end
+        AMP = Ccal.calFB;
+        fprintf('Pre-scaling: AMP = %.5f from %s (input amplitude %.5f m/s)\n', AMP, calFile, AMP*v0);
+    else
+        warning('No calibration file %s: input not pre-scaled, results post-scaled with the first burst.', calFile);
+    end
+end
+sourceSig = single(AMP * v0 * sin(2*pi*f0*t));
 
 source_pixels = find(source.u_mask);
 nSource = numel(source_pixels);
@@ -229,6 +278,12 @@ switch RUN_MODE
     case 'onerun'
         sensor.mask   = focus_mask | srcSub_mask;
         sensor.record = {'p', 'u', 'p_max_all', 'p_min_all'};
+    case 'calibrate'
+        sensor.mask   = focus_mask | srcSub_mask;
+        sensor.record = {'p', 'u'};
+    case 'stabtest'
+        sensor.mask   = focus_mask | srcSub_mask;
+        sensor.record = {'p', 'p_max_all'};
     otherwise
         sensor.mask   = focus_mask | srcSub_mask;
 end
@@ -262,7 +317,7 @@ thR = zeros(size(angR));
 dphiDeg = rad2deg(dphi);
 for k = 1:numel(angR)
     s = rub_mask & dphiDeg >= angR(k) & dphiDeg < angR(k) + 1;
-    thR(k) = (max(r(s)) - min(r(s)))/dx + 1;
+    if any(s(:)), thR(k) = (max(r(s)) - min(r(s)))/dx + 1; end   % stays 0 with NOLAYERS
 end
 fprintf('Rubber radial thickness per 1-deg sector [voxels]: min %.1f, median %.1f, max %.1f\n', ...
     min(thR), median(thR), max(thR));
@@ -360,11 +415,33 @@ input_args = { ...
     'PMLAlpha', 2 ...
 };
 tic;
-sensor_data = pstdElastic2D(kgrid, medium, source, sensor, input_args{:});
+if useGPU && nSource*Nt > 2^31 - 1
+    % source signals larger than the GPU's per-array limit (2^31 elements):
+    % patched solver (k-Wave folder, copy in kwave_patch\) keeps them on the host
+    fprintf('source.ux: %d x %d = %.2g elements > 2^31 -> pstdElastic2D_cpusrc (signals in host memory)\n', nSource, Nt, nSource*Nt);
+    sensor_data = pstdElastic2D_cpusrc(kgrid, medium, source, sensor, input_args{:});
+else
+    sensor_data = pstdElastic2D(kgrid, medium, source, sensor, input_args{:});
+end
 fprintf('Simulation time: %.1f min\n', toc/60);
 f = fieldnames(sensor_data);
 for k = 1:numel(f), sensor_data.(f{k}) = gather(sensor_data.(f{k})); end
 
+if strcmp(RUN_MODE, 'stabtest')
+    pm = double(sensor_data.p_max_all);
+    bad = ~isfinite(pm) | abs(pm) > 1e3*median(abs(pm(water_mask)), 'omitnan');
+    pf = double(sensor_data.p);
+    iBad = find(any(~isfinite(pf), 1), 1);
+    fprintf('\nSTABTEST (CFL %.4f, %d steps, %.3f ms): non-finite / >1000x median p_max cells: %d\n', CFL, Nt, t(end)*1e3, nnz(bad));
+    if any(bad(:))
+        regs = {'water only', waterOnly_mask; 'rubber', rub_mask; 'foam', foam_mask; 'steel', steel_mask; 'air', air_mask};
+        for k = 1:size(regs, 1), fprintf('  in %-10s %d\n', regs{k,1}, nnz(bad & regs{k,2})); end
+    end
+    if isempty(iBad), fprintf('  sensor p finite for the whole test -> STABLE (for %.3f ms)\n', t(end)*1e3);
+    else, fprintf('  sensor p first non-finite at step %d (t = %.4f ms) -> UNSTABLE\n', iBad, t(iBad)*1e3); end
+    fprintf('  max |p_max| in water only: %.4g Pa\n', max(abs(pm(waterOnly_mask & isfinite(pm)))));
+    return
+end
 % stability check: stop before any post-processing if the run blew up
 for k = 1:numel(f)
     if any(~isfinite(sensor_data.(f{k})(:)))
@@ -372,22 +449,41 @@ for k = 1:numel(f)
     end
 end
 
-calScale = 1;   % stays 1 in 'maxmap' mode (raw values for input v0)
-%% FOCUS: envelope, change over last 10 cycles, peak |p|; face velocity scaling
-if any(strcmp(RUN_MODE, {'focus', 'onerun'}))
+calScale = 1;   % post-scaling factor: 1 when the input was pre-scaled (or in 'maxmap')
+%% FACE VELOCITY (per cycle, every sampled source pixel) + calibration / check
+if any(strcmp(RUN_MODE, {'focus', 'onerun', 'calibrate'}))
     [~, focusRow] = ismember(sub2ind([Nx Ny], ixf, iyf), sensIdx);
     [~, subRows]  = ismember(srcSub, sensIdx);
-
-    % actual normal face velocity at the sampled source pixels (last 10 cycles)
     nxSub = nxS(1:10:end);  nySub = nyS(1:10:end);
     un = double(sensor_data.ux(subRows, :)).*nxSub + double(sensor_data.uy(subRows, :)).*nySub;
+    T0 = 1/f0;  nC = floor(t(end)/T0 + 1e-6);
+    Aun_cyc = zeros(size(un, 1), nC);  tc_u = ((1:nC) - 0.5)*T0;
+    for k = 1:nC
+        idc = t >= (k-1)*T0 & t < k*T0;
+        Aun_cyc(:, k) = fitAmp(un(:, idc), t(idc), 2*pi*f0);
+    end
+    selFB = tc_u >= FB_WIN(1) & tc_u <= FB_WIN(2);            % first burst
+    Afb = mean(Aun_cyc(:, selFB), 'all');
+    fprintf('\nFace velocity, first burst %.3f-%.3f ms (%d cycles, %d sampled pixels): %.5f m/s (input amplitude %.5f m/s, AMP = %.5f)\n', ...
+        FB_WIN*1e3, nnz(selFB), numel(srcSub), Afb, AMP*v0, AMP);
+    fprintf('  cycle-to-cycle variation %.1f %%, per-pixel range %.4f ... %.4f m/s\n', ...
+        100*std(mean(Aun_cyc(:, selFB), 1))/Afb, min(mean(Aun_cyc(:, selFB), 2)), max(mean(Aun_cyc(:, selFB), 2)));
+
+    if strcmp(RUN_MODE, 'calibrate')
+        calFB = AMP * v0 / Afb;          % input factor that gives face velocity v0 in the first burst
+        save(calFile, 'calFB', 'Afb', 'AMP', 'v0', 'dx', 'AIR_RHO', 'FB_WIN', 'Aun_cyc', 'tc_u');
+        fprintf('CALIBRATION: AMP = %.5f (face velocity per unit input = %.2f) saved to %s\n', calFB, Afb/(AMP*v0), calFile);
+        return
+    end
+    if AMP == 1
+        calScale = v0 / Afb;             % no calibration file: post-scale with the first burst
+        fprintf('  NOT pre-scaled -> post-scaling with first burst: calScale = %.5f\n', calScale);
+    else
+        fprintf('  pre-scaled: first-burst face velocity / target v0 = %.3f (should be ~1); no post-scaling\n', Afb/v0);
+    end
     win = idxLast10:Nt;
     Aun = fitAmp(un(:, win), t(win), 2*pi*f0);
-    calScale = v0 / mean(Aun);         % linear model -> scale to face velocity v0
-    fprintf('\nFace velocity (additive source, normal, %d sampled source pixels, last 10 cycles):\n', numel(srcSub));
-    fprintf('  input %.5f m/s | recorded mean %.5f m/s (min %.5f, max %.5f)\n', ...
-        v0, mean(Aun), min(Aun), max(Aun));
-    fprintf('  calScale = v0 / recorded mean = %.5f -> all pressures below are scaled by it\n', calScale);
+    fprintf('  last 10 cycles: %.5f m/s (%.2f x target; changes with the echoes)\n', mean(Aun)*calScale, mean(Aun)*calScale/v0);
 
     p_focus = calScale * double(sensor_data.p(focusRow, :));
 
@@ -412,14 +508,6 @@ if any(strcmp(RUN_MODE, {'focus', 'onerun'}))
     title(sprintf('Focus envelope; change over last 10 cycles = %+.2f %%', 100*change));
     print(gcf, fullfile(figDir, [outTag 'envelope_' RUN_MODE '.png']), '-dpng', '-r130');
 
-    % face velocity over the WHOLE run: per-cycle amplitude for every sampled
-    % source pixel (unscaled, input amplitude v0)
-    T0 = 1/f0;  nC = floor(t(end)/T0 + 1e-6);
-    Aun_cyc = zeros(size(un, 1), nC);  tc_u = ((1:nC) - 0.5)*T0;
-    for k = 1:nC
-        idc = t >= (k-1)*T0 & t < k*T0;
-        Aun_cyc(:, k) = fitAmp(un(:, idc), t(idc), 2*pi*f0);
-    end
     elSub = zeros(numel(srcSub), 1);   % element number of every sampled source pixel
     for n = 1:numOfEl
         elSub(ismember(srcSub, find(patch_masks{n}))) = n;
@@ -429,22 +517,46 @@ if any(strcmp(RUN_MODE, {'focus', 'onerun'}))
 
     figure('Color', 'w', 'Position', [100 100 1000 700]);
     subplot(2,1,1);
-    plot(t*1e3, un(1:20:end, :)'); grid on;
+    plot(t(1:4:end)*1e3, calScale*un(1:20:end, 1:4:end)'); grid on;
     xlabel('Time [ms]'); ylabel('u_n [m/s]');
-    title('Normal face velocity, every 20th sampled source pixel (unscaled)');
+    title('Normal face velocity, every 20th sampled source pixel');
     subplot(2,1,2);
     elMean = zeros(numOfEl, nC);
     for n = 1:numOfEl, elMean(n, :) = mean(Aun_cyc(elSub == n, :), 1); end
-    plot(tc_u*1e3, elMean, '.-'); hold on; grid on;
-    plot(tc_u*1e3, mean(Aun_cyc, 1), 'k-', 'LineWidth', 2);
+    plot(tc_u*1e3, calScale*elMean, '.-'); hold on; grid on;
+    plot(tc_u*1e3, calScale*mean(Aun_cyc, 1), 'k-', 'LineWidth', 2);
+    yline(v0, 'k--', 'target v_0');
     xlabel('Time [ms]'); ylabel('Amplitude [m/s]');
     legend([compose('element %d', 1:numOfEl), {'mean'}], 'Location', 'eastoutside');
-    title('Per-cycle face velocity amplitude per element (unscaled)');
+    title('Per-cycle face velocity amplitude per element');
     print(gcf, fullfile(figDir, [outTag 'facevel_' RUN_MODE '.png']), '-dpng', '-r130');
 
+    % particle velocity at the focus over the whole run (scaled like p)
+    ux_focus = calScale * double(sensor_data.ux(focusRow, :));
+    uy_focus = calScale * double(sensor_data.uy(focusRow, :));
+    envUx = envelope_per_cycle(ux_focus, t, f0);   % fit at f0 per component
+    envUy = envelope_per_cycle(uy_focus, t, f0);
+    envU  = struct('a', hypot(envUx.a, envUy.a), 'tc', envUx.tc);
+    fprintf('Focus particle velocity: peak |u| = %.4f m/s at t = %.3f ms; last cycle amplitude %.4f m/s (plane-wave p/(rho c) = %.4f m/s)\n', ...
+        max(hypot(ux_focus, uy_focus)), t(find(hypot(ux_focus, uy_focus) == max(hypot(ux_focus, uy_focus)), 1))*1e3, ...
+        envU.a(end), env.a(end)/(1000*1500));
+    figure('Color', 'w', 'Position', [100 100 1000 650]);
+    subplot(2,1,1);
+    plot(t*1e3, ux_focus, 'b'); hold on; grid on;
+    plot(t*1e3, uy_focus, 'r');
+    xlabel('Time [ms]'); ylabel('u [m/s]'); legend({'u_x', 'u_y'}, 'Location', 'northwest');
+    title('Particle velocity at the focus');
+    subplot(2,1,2);
+    plot(envU.tc*1e3, envU.a, 'k.-', 'LineWidth', 1.2); hold on; grid on;
+    plot(envUx.tc*1e3, envUx.a, 'b.-');  plot(envUy.tc*1e3, envUy.a, 'r.-');
+    legend({'\surd(A_x^2+A_y^2)', 'A_x', 'A_y'}, 'Location', 'northwest');
+    xlabel('Time [ms]'); ylabel('Per-cycle amplitude [m/s]');
+    title('Particle velocity amplitude at the focus, per cycle');
+    print(gcf, fullfile(figDir, [outTag 'focusvel_' RUN_MODE '.png']), '-dpng', '-r130');
+
     save(fullfile(scriptDir, [outTag 'focus_' RUN_MODE '.mat']), ...
-         'p_focus', 't', 'env', 'change', 'Aun', 'v0', 'calScale', ...
-         'un', 'Aun_cyc', 'tc_u', 'elSub', 'srcSub', '-v7.3');
+         'p_focus', 'ux_focus', 'uy_focus', 't', 'env', 'envU', 'change', 'Aun', 'v0', 'calScale', 'AMP', 'Afb', 'dx', ...
+         'Aun_cyc', 'tc_u', 'elSub', 'srcSub', '-v7.3');   % no full source time series (was ~300 MB)
 end
 
 %% MAX |p| MAP (water only)
@@ -460,8 +572,8 @@ if any(strcmp(RUN_MODE, {'maxmap', 'onerun'}))
         winStr = 'whole run';
     end
     Pabs2D = calScale * Pabs2D;
-    if calScale == 1
-        fprintf('\nmaxmap mode: max |p| map NOT scaled (raw, input face velocity %.5f m/s)\n', v0);
+    if calScale == 1 && AMP == 1
+        fprintf('\nmax |p| map NOT scaled (no calibration file, no face velocity recorded): raw values for input %.5f m/s\n', v0);
     end
     Pw = Pabs2D;  Pw(~waterOnly_mask) = nan;
     [pMax, iMax] = max(Pw(:), [], 'omitnan');
@@ -473,7 +585,9 @@ if any(strcmp(RUN_MODE, {'maxmap', 'onerun'}))
     figure('Color', 'w');
     imagesc(x_vec*1e3, y_vec*1e3, Pw'/1e3);
     set(gca, 'YDir', 'normal'); axis image; hold on;
-    plot(x_vec(ixm)*1e3, y_vec(iym)*1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
+    if strcmp(RUN_MODE, 'maxmap')          % onerun: clean field, no marker at the max
+        plot(x_vec(ixm)*1e3, y_vec(iym)*1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
+    end
     xlabel('x [mm]'); ylabel('y [mm]');
     title(['max |p| [kPa], water only, ' winStr]);
     colormap(gray); colorbar;
