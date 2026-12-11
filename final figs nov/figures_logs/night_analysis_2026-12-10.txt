@@ -56,3 +56,29 @@ checked after the run: face velocity / v0 = 1.000).
  case2_elastic_311_rubfoam_3D.m, onerun at dx 1 mm started 20:17 - results are added below
  when it finishes. Caveat: from the 2D study, dx 1 mm underestimates water pressures by ~2x;
  the peak position/pattern is more reliable than its absolute value.
+
+5. 3D RESULTS (dx 1 mm, T_END 1.2 ms, rubber+foam, air rho 12) - finished 02:56, 6 h 37 min
+-------------------------------------------------------------------------------------------
+ Calibration: face velocity 3.307 m/s per 0.110 m/s input (additive overshoot ~30x, as in 2D
+ at dx 1) -> calScale 0.03329, all values scaled to v0 = 0.1101 m/s.
+ GLOBAL PEAK |p| IN WATER: 567 kPa at x = -9.0 mm, y = 0.0 mm, z = -80.9 mm
+   (r = 9 mm from the axis, 59 mm above the inner bottom, 51 mm below the transducer plane
+    z = -30 mm; it is also the interior maximum >= 10 mm from wall/bottom/surface)
+ Focus voxel (0, 0, -30): peak 333 kPa at 0.86 ms
+ Per region: rubber 18 kPa, foam 0.7 kPa, steel 3.8 MPa, air 65 kPa
+ Figures: rubfoam3D_rho12_dx1_pmax_XY_peak_onerun.png (XY slice at z = -80.9 mm),
+          rubfoam3D_rho12_dx1_pmax_XZ_YZ_peak_onerun.png, ..._focus_facevel_onerun.png
+ Pattern: same as 2D in the XY plane - two lobes at x = -9 / +11 mm on the axis, concentric
+ rings, layer side darker. In z the focus is a vertical column along the vessel axis over
+ the whole water height (cylinder acts as a line focus), with maxima at z ~ -80, +25 and
+ near the surface; it is not concentrated at the transducer height.
+ Interpretation:
+  - same grid, 3D vs 2D (dx 1): water max 567 vs 1070 kPa -> 3D is ~0.53x the 2D value
+    (finite 55 mm discs spread energy in z, 2D treats them as infinite strips).
+  - grid error: 2D dx 1 underestimates by ~1.93x (2068/1070), so a rough converged 3D
+    estimate is ~567 x 1.9 ~ 1.1 MPa. This is an extrapolation, not a computed value.
+  - 3D was run to 1.2 ms only (2D: 3 ms); later reverberation can raise the maximum.
+ Summary of the night:
+  - 2D converged at dx 0.5 mm (0.25 mm within 2 %): optimum 2D grid = 0.5 mm.
+  - 3D only fits at dx 1 mm on the 96 GB GPU; position/pattern of the peak are usable,
+    absolute 3D values carry the ~2x coarse-grid factor.

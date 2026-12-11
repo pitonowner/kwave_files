@@ -28,6 +28,12 @@ RUNNING NOW
       dx 0.85 mm would be ~20 h -> stopped
  3. 3D run dx 1 mm, T_END 1.2 ms (night_run_3D.ps1) - started 20:20, est. 7-10 h
 
+ UPDATE 22:30
+   dx 0.25 onerun DONE 22:24 (3 h 17 min): water max 2068 kPa at x=-10.5 mm, focus 904 kPa
+   -> within ~2 % of dx 0.5 => 2D converged, optimum grid dx 0.5 mm
+   Analysis log written, commit 06f643e pushed (steps 3-5 done).
+   Waiting for 3D (steps 6-7).
+
 AFTER THE RUNS
  3. Log with result analysis (figures_logs\night_analysis_2026-12-10.txt):
     dx 0.25 vs 0.5 vs 1 mm; with vs without layers; focus, water max, steel, air
@@ -39,3 +45,7 @@ AFTER THE RUNS
     with x, y, z coordinates; XY slice at z of the peak (+ XZ / YZ slices)
  7. Success -> second commit + push with 3D results.
     Failure -> commit + push a log of what went wrong.
+
+ UPDATE 03:00
+   3D DONE 02:56 (6 h 37 min): peak 567 kPa at (-9.0, 0.0, -80.9) mm, XY slice plotted.
+   Results added to the analysis log, second commit + push (steps 6-7 done). NIGHT PLAN COMPLETE.

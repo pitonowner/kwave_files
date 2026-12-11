@@ -35,3 +35,22 @@ In case2_elastic_311_rubfoam_3D (line 216)]
   starting time loop...
   estimated simulation time 10hours 23min 36.4592s...
   GPU memory used: 39.1627 GB (of 95.5923 GB)
+  simulation completed in 6hours 36min 42.6897s
+  total computation time 6hours 37min 40.9536s
+Simulation time: 396.7 min (0.517 s per step)
+
+Face velocity, first burst 0.050-0.550 ms (20 cycles, 1838 sampled voxels): 3.30746 m/s per input 0.11012 m/s
+  -> calScale = v0 / first-burst face velocity = 0.03329 (all results below are scaled)
+Focus: peak |p| 332.93 kPa at 0.862 ms; peak per-cycle |u| amplitude 0.2146 m/s
+
+--- GLOBAL 3D PRESSURE MAXIMUM IN WATER (whole run, scaled) ---
+Max |p| = 567.00 kPa at x = -9.0 mm, y = 0.0 mm, z = -80.9 mm (r = 9.0 mm; 59.2 mm above the inner bottom)
+Max |p| >= 10 mm from wall/bottom/surface: 567.00 kPa at (-9.0, 0.0, -80.9) mm
+Max |p| at the focus voxel: 332.93 kPa
+Max |p| per region:
+  water only     567.00 kPa at (-9.0, 0.0, -80.9) mm
+  rubber          18.34 kPa at (27.0, 222.0, -51.8) mm
+  foam             0.68 kPa at (-152.0, 142.0, 61.1) mm
+  steel         3839.02 kPa at (169.0, -149.0, 129.1) mm
+  air             65.48 kPa at (154.0, -167.0, -23.9) mm
+Saved results to D:\kwavefolder_dmitriibe\final figs nov\code\rubfoam3D_rho12_dx1_results_onerun.mat
