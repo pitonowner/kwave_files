@@ -57,6 +57,13 @@
 %   'onerun'   - one 3 ms run: focus p for the full run + max |p| map over the
 %                WHOLE run (k-Wave's record_start_index applies to every
 %                recorded quantity, so one run cannot do both exactly)
+%   'peakfield' - pressure field at the MOMENT of the absolute maximum in water.
+%                Needs <tag>maxmap_onerun.mat (position of the maximum), so run
+%                'onerun' with the same settings first. Two simulations:
+%                  step 1: full run, p(t) at that point -> time of the maximum
+%                          (saved in <tag>peaktime.mat and reused next time)
+%                  step 2: run that stops at that time step, saves the whole
+%                          field (k-Wave 'p_final') in <tag>peakfield.mat
 %
 % Changes vs case2_elastic_311_foam.m:
 %   - rubber layer R1 = R_in - t_rub ... R_in; foam moved 4 mm inward (R2 ... R1)
@@ -400,7 +407,7 @@ drawnow;
 print(fig, fullfile(figDir, [outTag 'geometry_check.png']), '-dpng', '-r130');
 
 if strcmp(RUN_MODE, 'geometry')
-    fprintf('Geometry check done. Set RUN_MODE = ''focus'', ''maxmap'' or ''onerun'' to simulate.\n');
+    fprintf('Geometry check done. Set RUN_MODE = ''focus'', ''maxmap'', ''onerun'' or ''peakfield'' to simulate.\n');
     return
 end
 
@@ -414,10 +421,105 @@ input_args = { ...
     'PMLSize', 20, ...
     'PMLAlpha', 2 ...
 };
+
+%% PRESSURE FIELD AT THE MOMENT OF THE ABSOLUTE MAXIMUM ('peakfield' only)
+if strcmp(RUN_MODE, 'peakfield')
+    mapFile = fullfile(scriptDir, [outTag 'maxmap_onerun.mat']);
+    if ~exist(mapFile, 'file')
+        error('%s not found: run RUN_MODE = ''onerun'' with the same settings first.', mapFile);
+    end
+    Mp = load(mapFile, 'pMax', 'ixm', 'iym', 'calScale', 'x_vec');
+    if numel(Mp.x_vec) ~= Nx || max(abs(Mp.x_vec(:) - x_vec)) > 1e-9
+        error('%s was made on another grid.', mapFile);
+    end
+    ixm = Mp.ixm;  iym = Mp.iym;  pMax = Mp.pMax;
+    if AMP == 1, pScale = Mp.calScale; else, pScale = 1; end   % same scaling as the map
+    if useGPU && nSource*Nt > 2^31 - 1, solver = @pstdElastic2D_cpusrc; else, solver = @pstdElastic2D; end
+    peak_mask = false(Nx, Ny);  peak_mask(ixm, iym) = true;
+    dt = kgrid.dt;  NtFull = Nt;
+    fprintf('Absolute maximum from the map: %.2f kPa at x = %.1f mm, y = %.1f mm\n', ...
+        pMax/1e3, x_vec(ixm)*1e3, y_vec(iym)*1e3);
+
+    % ---- step 1: time of the maximum ----
+    timeFile = fullfile(scriptDir, [outTag 'peaktime.mat']);
+    haveTime = false;
+    if exist(timeFile, 'file')
+        Tp = load(timeFile);
+        haveTime = Tp.ixm == ixm && Tp.iym == iym && Tp.NtFull == NtFull && ...
+            abs(Tp.dt - dt) < 1e-15 && Tp.AMP == AMP && Tp.pMax == pMax;
+    end
+    if haveTime
+        itPeak = Tp.itPeak;  p_peak = Tp.p_peak;
+        fprintf('Step 1 skipped: time of the maximum taken from %s\n', timeFile);
+    else
+        fprintf('Step 1: full run, p(t) at the point of the maximum\n');
+        sensor = struct('mask', peak_mask);
+        sensor.record = {'p'};
+        tic;
+        sd = solver(kgrid, medium, source, sensor, input_args{:});
+        fprintf('Step 1 simulation time: %.1f min\n', toc/60);
+        p_peak = pScale * double(gather(sd.p(1, :)));
+        if any(~isfinite(p_peak)), error('Simulation unstable: p at the peak point contains NaN/Inf.'); end
+        [~, itPeak] = max(abs(p_peak));
+        save(timeFile, 'itPeak', 'p_peak', 't', 'dt', 'NtFull', 'ixm', 'iym', 'pMax', 'AMP', 'pScale');
+    end
+    tPeak = t(itPeak);
+    fprintf('Maximum at t = %.5f ms (step %d of %d): p = %+.2f kPa, |p| / map value = %.4f (should be 1)\n', ...
+        tPeak*1e3, itPeak, NtFull, p_peak(itPeak)/1e3, abs(p_peak(itPeak))/pMax);
+    if abs(abs(p_peak(itPeak))/pMax - 1) > 0.01
+        warning('p(t) differs from the map by more than 1 %%: was the map made with other settings?');
+    end
+
+    % ---- step 2: same run, stopped at the time step of the maximum ----
+    fprintf('Step 2: run up to %.5f ms, whole field saved at the last step\n', tPeak*1e3);
+    kgrid.setTime(itPeak, dt);
+    source.ux = source.ux(:, 1:itPeak);
+    source.uy = source.uy(:, 1:itPeak);
+    sensor = struct('mask', peak_mask);
+    sensor.record = {'p', 'p_final'};
+    tic;
+    sd = solver(kgrid, medium, source, sensor, input_args{:});
+    fprintf('Step 2 simulation time: %.1f min\n', toc/60);
+    pField = pScale * double(gather(sd.p_final));      % signed pressure, full domain [Pa]
+    if any(~isfinite(pField(:))), error('Simulation unstable: p_final contains NaN/Inf.'); end
+    fprintf('Field at the point of the maximum: %+.2f kPa (step 1: %+.2f kPa)\n', ...
+        pField(ixm, iym)/1e3, p_peak(itPeak)/1e3);
+    save(fullfile(scriptDir, [outTag 'peakfield.mat']), 'pField', 'tPeak', 'itPeak', 'dt', ...
+        'p_peak', 't', 'ixm', 'iym', 'pMax', 'AMP', 'pScale', 'x_vec', 'y_vec', ...
+        'waterOnly_mask', 'rub_mask', 'foam_mask', 'steel_mask', '-v7.3');
+
+    % field in water: blue = negative, white = 0, red = positive; not water = grey
+    Pf = pField;  Pf(~waterOnly_mask) = nan;
+    figure('Color', 'w', 'Position', [100 100 860 720]);
+    imagesc(x_vec*1e3, y_vec*1e3, Pf'/1e3, 'AlphaData', ~isnan(Pf'));
+    set(gca, 'YDir', 'normal', 'Color', [0.75 0.75 0.75]); axis image; hold on;
+    up = linspace(0, 1, 128)';
+    colormap(gca, [up, up, ones(128, 1); ones(128, 1), flipud(up), flipud(up)]);
+    clim([-1 1]*max(abs(Pf(:)), [], 'omitnan')/1e3);
+    th = linspace(0, 2*pi, 721);  Rw = (arrayRadius + wallThi/2)*1e3;
+    hW = plot(Rw*cos(th), Rw*sin(th), 'k--', 'LineWidth', 1.5);
+    legend(hW, 'vessel wall', 'Location', 'northeast');
+    xlabel('x [mm]'); ylabel('y [mm]');
+    title({'Acoustic pressure at the moment of the absolute maximum', ...
+        sprintf('t = %.4f ms, f = %g kHz (2D model)', tPeak*1e3, f0/1e3)});
+    cb = colorbar;  title(cb, 'kPa');
+    print(gcf, fullfile(figDir, [outTag 'peakfield.png']), '-dpng', '-r200');
+
+    % pressure over time at the point of the maximum
+    figure('Color', 'w', 'Position', [100 100 1000 400]);
+    plot(t*1e3, p_peak/1e3, 'Color', [0.4 0.4 0.4]); hold on; grid on;
+    plot(tPeak*1e3, p_peak(itPeak)/1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
+    xlabel('Time [ms]'); ylabel('p [kPa]');
+    title(sprintf('Pressure at x = %.1f mm, y = %.1f mm; maximum at t = %.4f ms', ...
+        x_vec(ixm)*1e3, y_vec(iym)*1e3, tPeak*1e3));
+    print(gcf, fullfile(figDir, [outTag 'peaktime.png']), '-dpng', '-r130');
+    return
+end
+
 tic;
 if useGPU && nSource*Nt > 2^31 - 1
     % source signals larger than the GPU's per-array limit (2^31 elements):
-    % patched solver (k-Wave folder, copy in kwave_patch\) keeps them on the host
+    % patched solver (k-Wave folder, copy in modified_kwave_solvers\) keeps them on the host
     fprintf('source.ux: %d x %d = %.2g elements > 2^31 -> pstdElastic2D_cpusrc (signals in host memory)\n', nSource, Nt, nSource*Nt);
     sensor_data = pstdElastic2D_cpusrc(kgrid, medium, source, sensor, input_args{:});
 else

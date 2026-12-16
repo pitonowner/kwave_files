@@ -1,5 +1,6 @@
 RUN_MODE = onerun, DX = 1.000 mm, AIR_RHO = 12, T_END = 1.200 ms, tag rubfoam3D_rho12_dx1_
 CFL = 0.1500
+Source pre-scaling: AMP = 0.03329 from D:\kwavefolder_dmitriibe\final figs nov\code\rubfoam3D_rho12_dx1_results_onerun.mat (calScale of an earlier run) (input amplitude 0.00367 m/s)
 
 ================ 3D GEOMETRY / MEDIUM CHECK ================
 Grid 464 x 464 x 296 (+PML 20 -> 8.53e+07 points), dx = 1.000 mm; dt = 26.046 ns; t_end = 1.200 ms; Nt = 46073
@@ -15,15 +16,16 @@ GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition, available 100.9 GB
 ============================================================
 
 Running k-Wave elastic simulation...
-  start time: 10-Dec-2026 20:18:07
+  start time: 16-Dec-2026 12:32:45
   reference sound speed: 5759m/s
 [Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
 [> In ver
 In ver
 In verLessThan (line 20)
 In kspaceFirstOrder_inputChecking (line 1306)
-In pstdElastic3D (line 443)
-In case2_elastic_311_rubfoam_3D (line 216)] 
+In pstdElastic3D_peaksnap (line 453)
+In case2_elastic_311_rubfoam_3D (line 311)
+In full3d (line 4)] 
   dt: 26.0462ns, t_end: 1.2ms, time steps: 46073
   input grid size: 464 by 464 by 296 grid points (464 by 464 by 296mm)
   maximum supported compressional frequency: 30kHz
@@ -31,26 +33,33 @@ In case2_elastic_311_rubfoam_3D (line 216)]
   expanding computational grid...
   computational grid size: 504 by 504 by 336 grid points
   casting variables to gpuArray type...
-  precomputation completed in 58.1114s
+  precomputation completed in 1min 10.8678s
   starting time loop...
-  estimated simulation time 10hours 23min 36.4592s...
-  GPU memory used: 39.1627 GB (of 95.5923 GB)
-  simulation completed in 6hours 36min 42.6897s
-  total computation time 6hours 37min 40.9536s
-Simulation time: 396.7 min (0.517 s per step)
+  estimated simulation time 5hours 30min 57.662s...
+  GPU memory used: 40.1158 GB (of 95.5923 GB)
+  simulation completed in 5hours 52min 0.13042s
+  total computation time 5hours 53min 11.1323s
+Simulation time: 352.0 min (0.458 s per step)
 
-Face velocity, first burst 0.050-0.550 ms (20 cycles, 1838 sampled voxels): 3.30746 m/s per input 0.11012 m/s
-  -> calScale = v0 / first-burst face velocity = 0.03329 (all results below are scaled)
-Focus: peak |p| 332.93 kPa at 0.862 ms; peak per-cycle |u| amplitude 0.2146 m/s
+Face velocity, first burst 0.050-0.550 ms (20 cycles, 1838 sampled voxels): 0.11012 m/s (input amplitude 0.00367 m/s, AMP = 0.03329)
+  per-element first-burst face velocity [m/s]: [0.0905 0.1062 0.1086 0.1498 0.1429 0.1032 0.07629 0.1025]
+  pre-scaled: first-burst face velocity / v0 = 1.000 (should be ~1); no post-scaling
+  face velocity / v0 over the run (mean of all elements, every 5th cycle): [0.815 0.961 1.02 1.03 1.01 1.04 1.04 1.05 1.05 1.06]
+Focus: peak |p| 332.92 kPa at 0.862 ms; peak per-cycle |u| amplitude 0.2146 m/s
 
 --- GLOBAL 3D PRESSURE MAXIMUM IN WATER (whole run, scaled) ---
-Max |p| = 567.00 kPa at x = -9.0 mm, y = 0.0 mm, z = -80.9 mm (r = 9.0 mm; 59.2 mm above the inner bottom)
-Max |p| >= 10 mm from wall/bottom/surface: 567.00 kPa at (-9.0, 0.0, -80.9) mm
-Max |p| at the focus voxel: 332.93 kPa
+Max |p| = 566.99 kPa at x = -9.0 mm, y = 0.0 mm, z = -80.9 mm (r = 9.0 mm; 59.2 mm above the inner bottom)
+Max |p| >= 10 mm from wall/bottom/surface: 566.99 kPa at (-9.0, 0.0, -80.9) mm
+Max |p| at the focus voxel: 332.92 kPa
+Moment of the absolute maximum: t = 1.06857 ms (step 41027 of 46073), p = +566.99 kPa, |p| / max |p| = 1.0000 (should be 1)
+Highest pressure in water (compression): +566.99 kPa at (-9.0, 0.0, -80.9) mm
+Lowest pressure in water (rarefaction):  -542.60 kPa at (-9.0, 0.0, -79.8) mm
 Max |p| per region:
-  water only     567.00 kPa at (-9.0, 0.0, -80.9) mm
-  rubber          18.34 kPa at (27.0, 222.0, -51.8) mm
+  water only     566.99 kPa at (-9.0, 0.0, -80.9) mm
+  rubber          18.34 kPa at (27.0, 222.0, -50.8) mm
   foam             0.68 kPa at (-152.0, 142.0, 61.1) mm
-  steel         3839.02 kPa at (169.0, -149.0, 129.1) mm
+  steel         3839.07 kPa at (169.0, -149.0, 129.1) mm
   air             65.48 kPa at (154.0, -167.0, -23.9) mm
 Saved results to D:\kwavefolder_dmitriibe\final figs nov\code\rubfoam3D_rho12_dx1_results_onerun.mat
+CHECK max over time of per-step |p| / pMax = 1.000000 (should be 1)
+RUN FINISHED OK

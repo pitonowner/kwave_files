@@ -10,9 +10,13 @@
 %   - air outside the pot and above the water (c = 343 m/s, rho = AIR_RHO,
 %     default 12: rho 1.2 is unstable at the steel/air interface in 2D)
 %   - CFL 0.15 (Kelvin-Voigt absorption of the rubber is unstable at 0.3)
-%   - results post-scaled so that the FIRST-BURST normal face velocity
-%     (2/f0 ... 0.55 ms, before the first echo returns) equals v0 = 0.1101 m/s
-%     (linear model: same as pre-scaling the input, see 2D chain test)
+%   - the FIRST-BURST normal face velocity (2/f0 ... 0.55 ms, before the first
+%     echo returns) is set to v0 = 0.1101 m/s. The additive source overshoots
+%     (~30x at dx 1 mm), so the input is PRE-SCALED by AMP:
+%       AMP_IN (if given) > <outTag>calibration.mat (RUN_MODE 'calibrate')
+%       > calScale of an earlier post-scaled <outTag>results_onerun.mat
+%       > none: AMP = 1 and the results are POST-scaled by v0/Afb
+%     (linear model: pre- and post-scaling give the same result)
 %
 % Grid: the 2D tests want dx <= 0.25 mm for the 1.7 mm wall, but in 3D that is
 % ~4.7e9 points (~1.4 TB). pstdElastic3D needs ~300 bytes per grid point
@@ -23,13 +27,22 @@
 %   'geometry' - build the model, checks, memory estimate, plots. No simulation.
 %   'timing'   - ~150 time steps, prints the time per step and the extrapolated
 %                run time for T_END
+%   'calibrate'- run to the end of the first burst (0.55 ms) only, records the
+%                face velocity, saves AMP = v0 / face velocity per unit input to
+%                <outTag>calibration.mat (~45 % of a 1.2 ms onerun)
 %   'onerun'   - full run to T_END: focus p and u, face velocity, max |p| over the
 %                whole run in the whole grid; global water peak, XY slice at the
-%                peak z (+ XZ / YZ slices)
-% Other inputs: DX [m] (default 1e-3), AIR_RHO (default 12), T_END [s] (default 1.2e-3)
+%                peak z (+ XZ / YZ slices). In the same run also:
+%                  - highest (compression) and lowest (rarefaction) pressure in
+%                    every voxel as separate signed maps
+%                  - the pressure field at the MOMENT of the absolute maximum in
+%                    water and the time of that moment (patched solver
+%                    pstdElastic3D_peaksnap, k-Wave folder, copy in modified_kwave_solvers\)
+% Other inputs: DX [m] (default 1e-3), AIR_RHO (default 12), T_END [s] (default 1.2e-3),
+%   CFL_IN, AMP_IN (pre-scaling factor, overrides the calibration file)
 %   e.g.  DX = 1e-3; T_END = 1.2e-3; RUN_MODE = 'onerun'; case2_elastic_311_rubfoam_3D
 
-clearvars -except RUN_MODE AIR_RHO DX T_END CFL_IN
+clearvars -except RUN_MODE AIR_RHO DX T_END CFL_IN AMP_IN
 if ~exist('RUN_MODE', 'var') || isempty(RUN_MODE), RUN_MODE = 'geometry'; end
 if ~exist('AIR_RHO', 'var') || isempty(AIR_RHO), AIR_RHO = 12; end
 if ~exist('DX', 'var') || isempty(DX), DX = 1e-3; end
@@ -43,8 +56,14 @@ fprintf('RUN_MODE = %s, DX = %.3f mm, AIR_RHO = %g, T_END = %.3f ms, tag %s\n', 
     RUN_MODE, DX*1e3, AIR_RHO, T_END*1e3, outTag);
 
 %% POT / TRANSDUCER PARAMETERS
-f0 = 40000;  numOfEl = 8;  angleSpac = 18;  trDiam = 0.055;  trRad = trDiam/2;
-potDiam = 0.45;  potHeight = 0.28;  trHeight = 0.11;   % transducer centre above the inner bottom
+f0 = 40000;  
+numOfEl = 8;  
+angleSpac = 18;  
+trDiam = 0.055;  
+trRad = trDiam/2;
+potDiam = 0.45;  
+potHeight = 0.28;  
+trHeight = 0.11;   % transducer centre above the inner bottom
 wallThi = 0.0017;
 Rin  = potDiam/2;  Rout = Rin + wallThi;
 zB = -potHeight/2;  zT = potHeight/2;                  % inner bottom / water surface [m]
@@ -101,10 +120,10 @@ cp(air_mask)   = cpA;   rho(air_mask) = AIR_RHO;
 cp(rub_mask)   = c_rub;  rho(rub_mask)  = rho_rub;  aC(rub_mask)  = alpha_rub;
 cp(foam_mask)  = c_foam; rho(foam_mask) = rho_foam; aC(foam_mask) = alpha_foam;
 medium.sound_speed_compression = cp;
-medium.sound_speed_shear       = cs;
-medium.density                 = rho;
+medium.sound_speed_shear = cs;
+medium.density = rho;
 medium.alpha_coeff_compression = aC;
-medium.alpha_coeff_shear       = zeros(Nx, Ny, Nz, 'single');
+medium.alpha_coeff_shear = zeros(Nx, Ny, Nz, 'single');
 clear cp cs rho aC
 
 %% TIME
@@ -114,7 +133,11 @@ clear cp cs rho aC
 CFL = min(0.15, 0.15 * dx/0.5e-3 / 1.5);
 if exist('CFL_IN', 'var') && ~isempty(CFL_IN), CFL = CFL_IN; end
 fprintf('CFL = %.4f\n', CFL);
-if strcmp(RUN_MODE, 'timing'), t_end = 400 * CFL*dx/cpS; else, t_end = T_END; end   % 400 steps: timing + stability check
+switch RUN_MODE
+    case 'timing',    t_end = 400 * CFL*dx/cpS;   % 400 steps: timing + stability check
+    case 'calibrate', t_end = FB_WIN(2);          % first burst only
+    otherwise,        t_end = T_END;
+end
 kgrid.makeTime(cpS, CFL, t_end);
 t = kgrid.t_array;  Nt = numel(t);
 
@@ -137,7 +160,22 @@ rS  = hypot(x_vec(ixs), y_vec(iys));
 nxS = -x_vec(ixs)./rS;  nyS = -y_vec(iys)./rS;
 wallDispAmp = 4.3814e-7;  v0 = 2*pi*f0*wallDispAmp;   % 0.1101 m/s target face velocity
 source.u_mode = 'additive';
-sourceSig = single(v0 * sin(2*pi*f0*t));
+% pre-scaling factor AMP (see header)
+calFile = fullfile(scriptDir, [outTag 'calibration.mat']);
+oldRes  = fullfile(scriptDir, [outTag 'results_onerun.mat']);
+AMP = 1;  preScaled = false;  ampSrc = 'none (post-scaling)';
+if exist('AMP_IN', 'var') && ~isempty(AMP_IN)
+    AMP = AMP_IN;  preScaled = true;  ampSrc = 'AMP_IN';
+elseif ~strcmp(RUN_MODE, 'calibrate') && exist(calFile, 'file')
+    S = load(calFile, 'AMP');  AMP = S.AMP;  preScaled = true;  ampSrc = calFile;
+elseif ~strcmp(RUN_MODE, 'calibrate') && exist(oldRes, 'file')
+    S = load(oldRes, 'calScale');  S.AMP = 1;  % older runs: input not pre-scaled
+    if ismember('AMP', who('-file', oldRes)), S2 = load(oldRes, 'AMP'); S.AMP = S2.AMP; end
+    AMP = S.AMP * S.calScale;  preScaled = true;  ampSrc = [oldRes ' (calScale of an earlier run)'];
+end
+if strcmp(RUN_MODE, 'calibrate'), AMP = 1; preScaled = false; ampSrc = 'none (calibration run)'; end
+fprintf('Source pre-scaling: AMP = %.5f from %s (input amplitude %.5f m/s)\n', AMP, ampSrc, AMP*v0);
+sourceSig = single(AMP * v0 * sin(2*pi*f0*t));
 if ~strcmp(RUN_MODE, 'geometry')
     source.ux = single(nxS) * sourceSig;
     source.uy = single(nyS) * sourceSig;
@@ -148,7 +186,12 @@ end
 focus_mask = false(Nx, Ny, Nz);  focus_mask(ixf, iyf, izf) = true;
 srcSub = source_pixels(1:10:end);
 sensor.mask = focus_mask;  sensor.mask(srcSub) = true;
-sensor.record = {'p', 'u', 'p_max_all', 'p_min_all'};
+if strcmp(RUN_MODE, 'calibrate')
+    sensor.record = {'p', 'u'};                 % face velocity only, no full-grid maps
+else
+    sensor.record = {'p', 'u', 'p_max_all', 'p_min_all'};
+    sensor.snap_mask = waterOnly_mask;          % field kept at the moment of the highest |p| in water
+end
 sensIdx = find(sensor.mask);
 
 %% CHECKS
@@ -204,6 +247,50 @@ title('log_{10}\rho, XZ at y = 0 (array at +x, layers at -x)');
 print(fig, fullfile(figDir, [outTag 'geometry_check.png']), '-dpng', '-r130');
 
 if strcmp(RUN_MODE, 'geometry')
+    %% 3D GEOMETRY PLOT: vessel (see-through), layers, transducer voxels per element
+    fig3 = figure('Color', 'w', 'Position', [50 50 1200 950]);  hold on;  hL = [];  lL = {};
+    th = linspace(0, 2*pi, 181);
+    [TH, ZZ] = meshgrid(th, [zB - wallThi, zT]);
+    hL(end+1) = surf(Rout*cos(TH)*1e3, Rout*sin(TH)*1e3, ZZ*1e3, 'FaceColor', [0.55 0.55 0.6], ...
+        'FaceAlpha', 0.12, 'EdgeColor', 'none');  lL{end+1} = 'steel wall (1.7 mm)';
+    [RR, TT] = meshgrid([0 Rout], th);
+    surf(RR.*cos(TT)*1e3, RR.*sin(TT)*1e3, (zB - wallThi)*1e3*ones(size(RR)), 'FaceColor', [0.55 0.55 0.6], ...
+        'FaceAlpha', 0.3, 'EdgeColor', 'none');
+    [RR, TT] = meshgrid([0 Rin], th);
+    hL(end+1) = surf(RR.*cos(TT)*1e3, RR.*sin(TT)*1e3, zT*1e3*ones(size(RR)), 'FaceColor', [0.3 0.6 1], ...
+        'FaceAlpha', 0.12, 'EdgeColor', 'none');  lL{end+1} = 'water surface';
+    plot3(Rout*cos(th)*1e3, Rout*sin(th)*1e3, (zB - wallThi)*1e3*ones(size(th)), 'Color', [0.4 0.4 0.45]);
+    plot3(Rout*cos(th)*1e3, Rout*sin(th)*1e3, zT*1e3*ones(size(th)), 'Color', [0.4 0.4 0.45]);
+    ph = deg2rad(phi_arr + 180) + linspace(-1, 1, 99)*deg2rad(halfWidth);
+    [PH, ZA] = meshgrid(ph, [zB zT]);
+    hL(end+1) = surf(R1*cos(PH)*1e3, R1*sin(PH)*1e3, ZA*1e3, 'FaceColor', [0.15 0.15 0.15], ...
+        'FaceAlpha', 0.35, 'EdgeColor', 'none');  lL{end+1} = sprintf('rubber %g mm (inner face)', t_rub*1e3);
+    hL(end+1) = surf(R2*cos(PH)*1e3, R2*sin(PH)*1e3, ZA*1e3, 'FaceColor', [1 0.75 0.2], ...
+        'FaceAlpha', 0.35, 'EdgeColor', 'none');  lL{end+1} = sprintf('foam %g mm (inner face)', t_foam*1e3);
+    cols = zeros(numOfEl, 3);  elS = elOf(source_pixels);     % all transducers black
+    for n = 1:numOfEl
+        sel = elS == n;
+        h = scatter3(x_vec(ixs(sel))*1e3, y_vec(iys(sel))*1e3, z_vec(izs(sel))*1e3, 8, cols(n, :), 'filled', ...
+            'MarkerFaceAlpha', 0.45);
+        if n == 1, hL(end+1) = h; lL{end+1} = 'transducer voxels (source)'; end %#ok<AGROW>
+    end
+    hL(end+1) = plot3(x_vec(ixf)*1e3, y_vec(iyf)*1e3, z_vec(izf)*1e3, 'k+', 'MarkerSize', 14, 'LineWidth', 2);
+    lL{end+1} = 'focus (axis, transducer height)';
+    if exist(oldRes, 'file')
+        Rr = load(oldRes, 'ixm', 'iym', 'izm', 'pMax', 'x_vec', 'y_vec', 'z_vec');
+        pk = [Rr.x_vec(Rr.ixm), Rr.y_vec(Rr.iym), Rr.z_vec(Rr.izm)]*1e3;
+        hL(end+1) = plot3(pk(1), pk(2), pk(3), 'rp', 'MarkerSize', 16, 'MarkerFaceColor', 'r');
+        lL{end+1} = sprintf('max |p| of last onerun: %.0f kPa at (%.1f, %.1f, %.1f) mm', Rr.pMax/1e3, pk);
+        plot3([pk(1) pk(1)], [pk(2) pk(2)], [zB pk(3)/1e3]*1e3, 'r:', 'LineWidth', 1.5);
+    end
+    axis equal;  grid on;  view(65, 15);              % camera on the array side (+x), layers behind
+    xlabel('x [mm]');  ylabel('y [mm]');  zlabel('z [mm]');
+    legend(hL, lL, 'Location', 'southoutside', 'NumColumns', 2);
+    title(sprintf('3D geometry, dx = %g mm: %d transducers (55 mm discs, %d voxels), layers on +-%d deg arc', ...
+        dx*1e3, numOfEl, nSource, halfWidth));
+    print(fig3, fullfile(figDir, [outTag 'geometry3D.png']), '-dpng', '-r130');
+    savefig(fig3, fullfile(figDir, [outTag 'geometry3D.fig']));   % open in MATLAB to rotate
+    fprintf('3D geometry plot saved (%s geometry3D.png / .fig)\n', outTag);
     fprintf('Geometry check done.\n');
     return
 end
@@ -212,8 +299,16 @@ end
 if useGPU, castType = 'gpuArray-single'; else, castType = 'single'; end
 input_args = {'PlotSim', false, 'RecordMovie', false, 'DataCast', castType, ...
               'PMLInside', false, 'PMLSize', 20, 'PMLAlpha', 2};
+if strcmp(RUN_MODE, 'calibrate')
+    solver = @pstdElastic3D;
+else
+    if ~exist('pstdElastic3D_peaksnap', 'file')
+        error('pstdElastic3D_peaksnap.m not found: copy it from modified_kwave_solvers\\ to the k-Wave folder.');
+    end
+    solver = @pstdElastic3D_peaksnap;           % same computation + field at the moment of the maximum
+end
 tic;
-sensor_data = pstdElastic3D(kgrid, medium, source, sensor, input_args{:});
+sensor_data = solver(kgrid, medium, source, sensor, input_args{:});
 tSim = toc;
 fprintf('Simulation time: %.1f min (%.3f s per step)\n', tSim/60, tSim/Nt);
 clear source
@@ -245,10 +340,25 @@ for k = 1:nC
 end
 selFB = tc_u >= FB_WIN(1) & tc_u <= FB_WIN(2);
 Afb = mean(Aun_cyc(:, selFB), 'all');
-calScale = v0/Afb;
-fprintf('\nFace velocity, first burst %.3f-%.3f ms (%d cycles, %d sampled voxels): %.5f m/s per input %.5f m/s\n', ...
-    FB_WIN*1e3, nnz(selFB), numel(srcSub), Afb, v0);
-fprintf('  -> calScale = v0 / first-burst face velocity = %.5f (all results below are scaled)\n', calScale);
+fprintf('\nFace velocity, first burst %.3f-%.3f ms (%d cycles, %d sampled voxels): %.5f m/s (input amplitude %.5f m/s, AMP = %.5f)\n', ...
+    FB_WIN*1e3, nnz(selFB), numel(srcSub), Afb, AMP*v0, AMP);
+fprintf('  per-element first-burst face velocity [m/s]: %s\n', ...
+    mat2str(accumarray(double(elOf(srcSub)), mean(Aun_cyc(:, selFB), 2), [numOfEl 1], @mean)', 4));
+if strcmp(RUN_MODE, 'calibrate')
+    AMP = AMP * v0/Afb;                         % input factor giving first-burst face velocity v0
+    save(calFile, 'AMP', 'Afb', 'v0', 'dx', 'CFL', 'FB_WIN', 'Aun_cyc', 'tc_u');
+    fprintf('CALIBRATION: AMP = %.5f (additive overshoot %.1fx) saved to %s\n', AMP, 1/AMP, calFile);
+    return
+end
+if preScaled
+    calScale = 1;
+    fprintf('  pre-scaled: first-burst face velocity / v0 = %.3f (should be ~1); no post-scaling\n', Afb/v0);
+else
+    calScale = v0/Afb;
+    fprintf('  -> calScale = v0 / first-burst face velocity = %.5f (all results below are scaled)\n', calScale);
+end
+fprintf('  face velocity / v0 over the run (mean of all elements, every 5th cycle): %s\n', ...
+    mat2str(calScale*mean(Aun_cyc(:, 1:5:end), 1)/v0, 3));
 
 p_focus  = calScale*double(sensor_data.p(focusRow, :));
 ux_focus = calScale*double(sensor_data.ux(focusRow, :));
@@ -277,6 +387,11 @@ print(gcf, fullfile(figDir, [outTag 'focus_facevel_' RUN_MODE '.png']), '-dpng',
 
 %% MAX |p| OVER THE WHOLE RUN: global water peak + slices
 Pabs = calScale*max(abs(sensor_data.p_max_all), abs(sensor_data.p_min_all));   % single, Nx x Ny x Nz
+PmaxAll = calScale*sensor_data.p_max_all;       % highest pressure in every voxel (signed)
+PminAll = calScale*sensor_data.p_min_all;       % lowest pressure in every voxel (signed)
+pField  = calScale*sensor_data.p_snap;          % field at the moment of the absolute maximum (signed)
+itPeak  = sensor_data.snap_index;  tPeak = t(itPeak);
+pWaterMax_t = calScale*sensor_data.snap_max_abs;   % highest |p| anywhere in water at every time step
 clear sensor_data
 Pw = Pabs;  Pw(~waterOnly_mask) = 0;
 [pMax, iMax] = max(Pw(:));
@@ -289,6 +404,18 @@ Pint = Pw;  Pint(Rxy > Rin - 10e-3 | Z3 < zB + 10e-3 | Z3 > zT - 10e-3) = 0;   %
 fprintf('Max |p| >= 10 mm from wall/bottom/surface: %.2f kPa at (%.1f, %.1f, %.1f) mm\n', ...
     pInt/1e3, x_vec(a1)*1e3, y_vec(b1)*1e3, z_vec(c1)*1e3);
 fprintf('Max |p| at the focus voxel: %.2f kPa\n', Pabs(ixf, iyf, izf)/1e3);
+pPeak = double(pField(ixm, iym, izm));          % signed pressure of the absolute maximum
+fprintf('Moment of the absolute maximum: t = %.5f ms (step %d of %d), p = %+.2f kPa, |p| / max |p| = %.4f (should be 1)\n', ...
+    tPeak*1e3, itPeak, Nt, pPeak/1e3, abs(pPeak)/double(pMax));
+if abs(abs(pPeak)/double(pMax) - 1) > 1e-3
+    warning('The saved field does not contain the absolute maximum of the map.');
+end
+Pr = PmaxAll;  Pr(~waterOnly_mask) = -inf;  [pPos, ik] = max(Pr(:));  [a1, b1, c1] = ind2sub([Nx Ny Nz], ik);
+posPos = [x_vec(a1), y_vec(b1), z_vec(c1)];
+fprintf('Highest pressure in water (compression): %+.2f kPa at (%.1f, %.1f, %.1f) mm\n', pPos/1e3, posPos*1e3);
+Pr = PminAll;  Pr(~waterOnly_mask) = inf;   [pNeg, ik] = min(Pr(:));  [a1, b1, c1] = ind2sub([Nx Ny Nz], ik);
+posNeg = [x_vec(a1), y_vec(b1), z_vec(c1)];
+fprintf('Lowest pressure in water (rarefaction):  %+.2f kPa at (%.1f, %.1f, %.1f) mm\n', pNeg/1e3, posNeg*1e3);
 regions = {'water only', waterOnly_mask; 'rubber', rub_mask; 'foam', foam_mask; 'steel', steel_mask; 'air', air_mask};
 fprintf('Max |p| per region:\n');
 for k = 1:size(regions, 1)
@@ -297,32 +424,99 @@ for k = 1:size(regions, 1)
 end
 clear Pr Pint
 
+% ---- figures: water only, everything else grey, vessel wall dashed ----
 PwN = Pabs;  PwN(~waterOnly_mask) = nan;
 Pxy = PwN(:, :, izm);  Pxz = squeeze(PwN(:, iym, :));  Pyz = squeeze(PwN(ixm, :, :));
-figure('Color', 'w', 'Position', [50 50 900 750]);
-imagesc(x_vec*1e3, y_vec*1e3, Pxy'/1e3);
-set(gca, 'YDir', 'normal'); axis image; colormap(gray); cb = colorbar; cb.Label.String = 'max |p| [kPa]';
-xlabel('x [mm]'); ylabel('y [mm]');
-title(sprintf('max |p|, water only, whole run: XY slice at z = %.1f mm (peak %.0f kPa at x = %.1f, y = %.1f mm)', ...
-    z_vec(izm)*1e3, pMax/1e3, x_vec(ixm)*1e3, y_vec(iym)*1e3));
-print(gcf, fullfile(figDir, [outTag 'pmax_XY_peak_' RUN_MODE '.png']), '-dpng', '-r130');
+clear PwN
+Rw = Rout - wallThi/2;  zBw = zB - wallThi/2;                    % wall drawn at mid-thickness
+th = linspace(0, 2*pi, 721);
+wXY = [Rw*cos(th); Rw*sin(th)];                                  % wall outline in each plane
+xw = sqrt(Rw^2 - y_vec(iym)^2);  wXZ = [-xw -xw xw xw; zT zBw zBw zT];
+yw = sqrt(Rw^2 - x_vec(ixm)^2);  wYZ = [-yw -yw yw yw; zT zBw zBw zT];
+strXY = sprintf('XY plane, z = %.1f mm', z_vec(izm)*1e3);
+strXZ = sprintf('XZ plane, y = %.1f mm', y_vec(iym)*1e3);
+strYZ = sprintf('YZ plane, x = %.1f mm', x_vec(ixm)*1e3);
+str3D = sprintf('f = %g kHz (3D model)', f0/1e3);
+up = linspace(0, 1, 128)';
+cmBWR  = [up, up, ones(128, 1); ones(128, 1), flipud(up), flipud(up)];   % blue - white - red
+cmRed  = cmBWR(129:256, :);  cmBlue = cmBWR(1:128, :);
+L = double(pMax)/1e3;                                            % common colour limit [kPa]
+
+% maximum |p| over the whole run
+figure('Color', 'w', 'Position', [50 50 860 720]);
+plotSlice(x_vec, y_vec, Pxy, wXY, gray, [0 L], 'x [mm]', 'y [mm]', ...
+    {'Maximum acoustic pressure max|p|', [strXY ', ' str3D]});
+print(gcf, fullfile(figDir, [outTag 'pmax_XY_peak_' RUN_MODE '.png']), '-dpng', '-r200');
 
 figure('Color', 'w', 'Position', [50 50 1500 600]);
 subplot(1,2,1);
-imagesc(x_vec*1e3, z_vec*1e3, Pxz'/1e3); set(gca, 'YDir', 'normal'); axis image; colormap(gray); colorbar;
-xlabel('x [mm]'); ylabel('z [mm]'); title(sprintf('max |p| [kPa], XZ slice at y = %.1f mm', y_vec(iym)*1e3));
+plotSlice(x_vec, z_vec, Pxz, wXZ, gray, [0 L], 'x [mm]', 'z [mm]', {'Maximum acoustic pressure max|p|', [strXZ ', ' str3D]});
 subplot(1,2,2);
-imagesc(y_vec*1e3, z_vec*1e3, Pyz'/1e3); set(gca, 'YDir', 'normal'); axis image; colormap(gray); colorbar;
-xlabel('y [mm]'); ylabel('z [mm]'); title(sprintf('max |p| [kPa], YZ slice at x = %.1f mm', x_vec(ixm)*1e3));
+plotSlice(y_vec, z_vec, Pyz, wYZ, gray, [0 L], 'y [mm]', 'z [mm]', {'Maximum acoustic pressure max|p|', [strYZ ', ' str3D]});
 print(gcf, fullfile(figDir, [outTag 'pmax_XZ_YZ_peak_' RUN_MODE '.png']), '-dpng', '-r130');
 
+% highest and lowest pressure of every voxel over the whole run (same colour range)
+Pr = PmaxAll;  Pr(~waterOnly_mask) = nan;  PhiXY = Pr(:, :, izm);  PhiXZ = squeeze(Pr(:, iym, :));
+Pr = PminAll;  Pr(~waterOnly_mask) = nan;  PloXY = Pr(:, :, izm);  PloXZ = squeeze(Pr(:, iym, :));
+figure('Color', 'w', 'Position', [50 50 1400 1100]);
+subplot(2,2,1);
+plotSlice(x_vec, y_vec, PhiXY, wXY, cmRed, [0 L], 'x [mm]', 'y [mm]', {'Maximum (compression) pressure', [strXY ', ' str3D]});
+subplot(2,2,2);
+plotSlice(x_vec, y_vec, PloXY, wXY, cmBlue, [-L 0], 'x [mm]', 'y [mm]', {'Minimum (rarefaction) pressure', [strXY ', ' str3D]});
+subplot(2,2,3);
+plotSlice(x_vec, z_vec, PhiXZ, wXZ, cmRed, [0 L], 'x [mm]', 'z [mm]', {'Maximum (compression) pressure', [strXZ ', ' str3D]});
+subplot(2,2,4);
+plotSlice(x_vec, z_vec, PloXZ, wXZ, cmBlue, [-L 0], 'x [mm]', 'z [mm]', {'Minimum (rarefaction) pressure', [strXZ ', ' str3D]});
+print(gcf, fullfile(figDir, [outTag 'pmax_pmin_' RUN_MODE '.png']), '-dpng', '-r150');
+
+% pressure field at the moment of the absolute maximum (one time step)
+Pr = pField;  Pr(~waterOnly_mask) = nan;
+PfXY = Pr(:, :, izm);  PfXZ = squeeze(Pr(:, iym, :));  PfYZ = squeeze(Pr(ixm, :, :));
+clear Pr
+strT = sprintf('Acoustic pressure at the moment of the absolute maximum, t = %.4f ms', tPeak*1e3);
+figure('Color', 'w', 'Position', [50 50 860 720]);
+plotSlice(x_vec, y_vec, PfXY, wXY, cmBWR, [-L L], 'x [mm]', 'y [mm]', {strT, [strXY ', ' str3D]});
+print(gcf, fullfile(figDir, [outTag 'peakfield_XY_' RUN_MODE '.png']), '-dpng', '-r200');
+
+figure('Color', 'w', 'Position', [50 50 1500 600]);
+subplot(1,2,1);
+plotSlice(x_vec, z_vec, PfXZ, wXZ, cmBWR, [-L L], 'x [mm]', 'z [mm]', [strXZ ', ' str3D]);
+subplot(1,2,2);
+plotSlice(y_vec, z_vec, PfYZ, wYZ, cmBWR, [-L L], 'y [mm]', 'z [mm]', [strYZ ', ' str3D]);
+sgtitle(strT);
+print(gcf, fullfile(figDir, [outTag 'peakfield_XZ_YZ_' RUN_MODE '.png']), '-dpng', '-r130');
+
+% highest |p| anywhere in the water at every time step
+figure('Color', 'w', 'Position', [100 100 1000 400]);
+plot(t*1e3, pWaterMax_t/1e3, 'Color', [0.4 0.4 0.4]); hold on; grid on;
+plot(tPeak*1e3, pWaterMax_t(itPeak)/1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5);
+xlabel('Time [ms]'); ylabel('max|p| in water [kPa]');
+title(sprintf('Highest |p| anywhere in the water at each moment; absolute maximum %.0f kPa at t = %.4f ms', L, tPeak*1e3));
+print(gcf, fullfile(figDir, [outTag 'peaktime_' RUN_MODE '.png']), '-dpng', '-r130');
 save(fullfile(scriptDir, [outTag 'results_' RUN_MODE '.mat']), ...
-     'pMax', 'ixm', 'iym', 'izm', 'Pxy', 'Pxz', 'Pyz', 'x_vec', 'y_vec', 'z_vec', 'calScale', 'Afb', 'v0', ...
-     'p_focus', 'ux_focus', 'uy_focus', 'uz_focus', 't', 'env', 'envU', 'Aun_cyc', 'tc_u', 'dx', 'T_END', '-v7.3');
+     'pMax', 'ixm', 'iym', 'izm', 'Pxy', 'Pxz', 'Pyz', 'x_vec', 'y_vec', 'z_vec', 'calScale', 'Afb', 'v0', 'AMP', ...
+     'p_focus', 'ux_focus', 'uy_focus', 'uz_focus', 't', 'env', 'envU', 'Aun_cyc', 'tc_u', 'dx', 'T_END', ...
+     'tPeak', 'itPeak', 'pPeak', 'pPos', 'posPos', 'pNeg', 'posNeg', 'pWaterMax_t', ...
+     'PhiXY', 'PhiXZ', 'PloXY', 'PloXZ', 'PfXY', 'PfXZ', 'PfYZ', '-v7.3');
 save(fullfile(scriptDir, [outTag 'Pabs3D_' RUN_MODE '.mat']), 'Pabs', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
+% signed 3D fields: highest, lowest, and at the moment of the absolute maximum
+save(fullfile(scriptDir, [outTag 'Pfields3D_' RUN_MODE '.mat']), 'PmaxAll', 'PminAll', 'pField', 'tPeak', ...
+     'itPeak', 'waterOnly_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
 fprintf('Saved results to %s\n', fullfile(scriptDir, [outTag 'results_' RUN_MODE '.mat']));
 
 %% ---------------- local functions ----------------
+function plotSlice(a, b, P, wall, cmap, lims, xl, yl, ttl)
+% slice P(a, b) [Pa] in kPa; NaN (not water) grey, vessel wall dashed
+P = double(P)/1e3;
+imagesc(a*1e3, b*1e3, P', 'AlphaData', ~isnan(P'));
+set(gca, 'YDir', 'normal', 'Color', [0.75 0.75 0.75]); axis image; hold on;
+colormap(gca, cmap);  clim(lims);
+hW = plot(wall(1, :)*1e3, wall(2, :)*1e3, 'k--', 'LineWidth', 1.5);
+legend(hW, 'vessel wall', 'Location', 'northeast');
+xlabel(xl);  ylabel(yl);  title(ttl);
+cb = colorbar;  title(cb, 'kPa');
+end
+
 function A = fitAmp(s, tt, w)
 M = [cos(w*tt(:)), sin(w*tt(:)), ones(numel(tt), 1)];
 c = M \ s.';

@@ -6,3 +6,6 @@ final figs nov/figures_logs/*_chain_status.txt
 
 final figs nov/*Pabs3D*.mat
 final figs nov/rubfoam3D*_focus_*.mat
+final figs nov/*Pfields3D*.mat
+final figs nov/case2_3D_results.mat
+to_delete_2026-12-16/

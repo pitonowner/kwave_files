@@ -1,10 +1,10 @@
 clear; %clc;
 
 %% Grid parameters
-Nx = 384; %576;
-Ny = 384; %576;
-Nz = 256; %352;
-dx = 1.5e-3; %1e-3;
+Nx = 576;
+Ny = 576;
+Nz = 352;
+dx = 1e-3;
 dy = dx;
 dz = dx;
 kgrid = kWaveGrid(Nx,dx,Ny,dy,Nz,dz);
@@ -38,10 +38,8 @@ medium.density = watDencity;% * ones(Nx,Ny,Nz);
 %medium.alpha_coeff = 0.002 * ones(Nx,Ny,Nz);
 %medium.alpha_power = 2;
 
-% Water
-medium.sound_speed_compression = cAccWater * ones(Nx, Ny, Nz);
-medium.sound_speed_shear = zeros(Nx, Ny, Nz);
-medium.density = watDencity * ones(Nx, Ny, Nz);
+% Water: medium arrays are created (in single precision) in MATERIAL REGIONS below
+% (the double-precision arrays that were created here were overwritten there anyway)
 
 % Steel: approximate initial values
 % steel_cp  = 5912;  % longitudinal speed [m/s]
@@ -54,7 +52,7 @@ csSteel = 3134;   % shear speed [m/s], approximate
 rhoSteel = 7880;  % density [kg/m^3]
 
 %% PHYSICAL POT GEOMETRY
-wallThi = 0.0035;   % steel wall thickness [m]
+wallThi = 0.0017;   % steel wall thickness [m]
 wallThicDx = round(wallThi/dx);
 
 %% delete after
@@ -146,7 +144,7 @@ angles = deg2rad(angles_deg);
 
 %% TIME ARRAY
 %kgrid.makeTime(medium.sound_speed);
-t_end = 5e-4;   % simulation time 5e-4; 
+t_end = 10e-4;   % simulation time 5e-4; 
 %kgrid.makeTime(medium.sound_speed_compression, [], t_end);
 kgrid.makeTime(max(medium.sound_speed_compression(:)), [], t_end);
 
@@ -213,8 +211,10 @@ t = reshape(kgrid.t_array, 1, []);
 
 % TEST amplitude only.
 % Replace with the actual wall-motion amplitude when known.
-wallDispAmp = 0.2773e-6; %0.51e-6; % displacement amplitude [m]
-v0 = 2*pi*freq*wallDispAmp;        % peak velocity amplitude [m/s]
+wallDispAmp = 4.3814e-7; % displacement amplitude [m]
+calibrAmp = 0.07774; % Calibration coefficient
+v0 = 2*pi*freq*wallDispAmp;        % target face velocity amplitude [m/s]
+vSrc = v0 * calibrAmp;             % calibrated source input amplitude [m/s]
 
 % Smooth amplitude ramp over 3 cycles
 tRamp = 3/freq;
@@ -224,7 +224,7 @@ ramp(iRamp) = 0.5*(1 - cos(pi*t(iRamp)/tRamp));
 
 % All elements in phase.
 % Equal-radius positions need no geometric focusing delays.
-vSignal = v0*sin(2*pi*freq*t).*ramp;
+vSignal = vSrc*sin(2*pi*freq*t).*ramp;
 vSignal = single(vSignal);
 
 % Source rows must follow the ordering of find(source.u_mask)
@@ -234,10 +234,10 @@ nSource = numel(source_pixels);
 % Single precision saves memory
 source.ux = zeros(nSource, Nt, 'single');
 source.uy = zeros(nSource, Nt, 'single');
-source.uz = zeros(nSource, Nt, 'single');
 
 % Source points have local radial inward velocity.
-% The z-component is zero, so source.uz is omitted.
+% The z-component is zero, so source.uz is omitted (an all-zero source.uz
+% only cost memory and one extra source update per time step).
 
 for n = 1:numOfEl
     idx = disc_indices{n};
@@ -266,9 +266,21 @@ end
 % assert(all(isfinite(source.ux(:))), 'source.ux contains NaN/Inf.');
 % assert(all(isfinite(source.uy(:))), 'source.uy contains NaN/Inf.');
 
-%% SENSOR: ALL WATER VOXELS
-sensor.mask = water_mask;
-sensor.record = {'p_max', 'p_min'};
+%% SENSOR: MAX / MIN PRESSURE OVER THE WHOLE GRID
+% 'p_max_all' / 'p_min_all' keep a running max/min over the full grid (no
+% indexing of the ~10^7 water voxels every time step); the water voxels are
+% picked out after the run -> same result as {'p_max','p_min'} on water_mask.
+% The sensor points are every 10th source voxel: their particle velocity 'u' is
+% recorded to get the actual face velocity of each transducer (plot at the end).
+srcSub = source_pixels(1:10:end);
+elOfSrc = zeros(nSource, 1);             % transducer number of every source voxel
+for n = 1:numOfEl
+    elOfSrc(ismember(source_pixels, disc_indices{n})) = n;
+end
+elSub = elOfSrc(1:10:end);
+sensor.mask = false(Nx, Ny, Nz);
+sensor.mask(srcSub) = true;
+sensor.record = {'u', 'p_max_all', 'p_min_all'};
 
 %% RUN SIMULATION
 % input_args = {
@@ -277,18 +289,29 @@ sensor.record = {'p_max', 'p_min'};
 % };
 
 %sensor_data = kspaceFirstOrder3D( kgrid, medium, source, sensor, input_args{:});
-sensor_data = pstdElastic3D( kgrid, medium, source, sensor, 'DataCast', 'single', 'PlotSim', false);
+% GPU if available (same solver and numerics, single precision on the GPU)
+castType = 'single';
+try
+    g = gpuDevice;
+    castType = 'gpuArray-single';
+    fprintf('GPU: %s (%.1f GB free) -> DataCast gpuArray-single\n', g.Name, g.AvailableMemory/1e9);
+catch
+    fprintf('No usable CUDA GPU -> DataCast single (CPU)\n');
+end
+tic;
+sensor_data = pstdElastic3D( kgrid, medium, source, sensor, 'DataCast', castType, 'PlotSim', false);
+fprintf('Simulation time: %.1f min\n', toc/60);
+sensor_data.p_max_all = gather(sensor_data.p_max_all);
+sensor_data.p_min_all = gather(sensor_data.p_min_all);
 
 %% GLOBAL MAXIMUM ABSOLUTE PRESSURE IN THE 3D WATER VOLUME
-% Temporal extrema at every water voxel
-PmaxVec = sensor_data.p_max(:);
-PminVec = sensor_data.p_min(:);
+% Map the full-grid extrema to the water voxels (same ordering as before)
+waterLinearIdx = find(water_mask);
+PmaxVec = sensor_data.p_max_all(waterLinearIdx);
+PminVec = sensor_data.p_min_all(waterLinearIdx);
 
 % Maximum absolute pressure at each voxel
 PabsVec = max(abs(PmaxVec), abs(PminVec));
-
-% Map sensor-data ordering back to the full 3D grid
-waterLinearIdx = find(water_mask);
 
 % Find the global maximum over all water voxels and all recorded times
 [peakPressure_Pa, localIdx] = max(PabsVec);
@@ -308,7 +331,6 @@ fprintf('Coordinates: x = %.2f mm, y = %.2f mm, z = %.2f mm\n', xPeak_mm, yPeak_
 
 %% XY SLICE AT Z OF GLOBAL MAXIMUM PRESSURE
 %% PLOT XY PRESSURE FIELD AT THE GLOBAL MAXIMUM'S Z-COORDINATE
-
 % Reconstruct the 3D absolute peak-pressure field from sensor data
 Pabs3D = nan(Nx, Ny, Nz, 'single');
 Pabs3D(waterLinearIdx) = single(PabsVec);
@@ -337,6 +359,66 @@ cb = colorbar;
 ylabel(cb, 'Maximum absolute pressure [kPa]');
 clim([100 2400]);
 hold off;
+
+%% FACE VELOCITY PER TRANSDUCER (mean of all elements and target v0)
+% Inward normal velocity at the sampled source voxels (rows follow srcSub)
+[ixS, iyS, ~] = ind2sub([Nx, Ny, Nz], srcSub);
+rS  = hypot(x_m(ixS), y_m(iyS));
+nxS = -x_m(ixS)./rS;
+nyS = -y_m(iyS)./rS;
+un = double(gather(sensor_data.ux)).*nxS + double(gather(sensor_data.uy)).*nyS;
+
+% 40 kHz amplitude of every voxel in every cycle (least-squares sine fit)
+T0 = 1/freq;
+nCyc = floor(t(end)/T0 + 1e-6);
+tCyc = ((1:nCyc) - 0.5)*T0;              % cycle centres [s]
+faceAmp = zeros(numel(srcSub), nCyc);
+for k = 1:nCyc
+    ic = t >= (k-1)*T0 & t < k*T0;
+    M = [cos(2*pi*freq*t(ic)).', sin(2*pi*freq*t(ic)).', ones(nnz(ic), 1)];
+    c = M \ un(:, ic).';
+    faceAmp(:, k) = hypot(c(1, :), c(2, :)).';
+end
+faceEl = zeros(numOfEl, nCyc);           % mean over the voxels of each transducer
+for n = 1:numOfEl
+    faceEl(n, :) = mean(faceAmp(elSub == n, :), 1);
+end
+faceMean = mean(faceAmp, 1);             % mean over all sampled voxels
+
+% First burst: after the source ramp, before the echo from the opposite wall
+% returns (~0.6 ms); same end time as in case2_elastic_311_rubfoam_3D.m
+selFB = tCyc > tRamp & tCyc <= 0.55e-3;
+vFace = mean(faceMean(selFB));
+scaleV0 = v0/vFace;                      % factor that brings the mean to the target
+
+fprintf('\n--- FACE VELOCITY (first burst, %.3f-%.3f ms) ---\n', ...
+    tRamp*1e3, min(t(end), 0.55e-3)*1e3);
+for n = 1:numOfEl
+    vEl = mean(faceEl(n, selFB));
+    fprintf('  transducer %d (%+5.1f deg): %.4f m/s = %.2f x target\n', n, angles_deg(n), vEl, vEl/v0);
+end
+fprintf('  mean:   %.4f m/s = %.2f x target\n', vFace, vFace/v0);
+fprintf('  target: %.4f m/s\n', v0);
+fprintf('Peak pressure above is for the actual face velocity (NOT scaled).\n');
+fprintf('Scaled to the target face velocity (x %.5f): %.3f kPa\n', scaleV0, scaleV0*double(peakPressure_Pa)/1e3);
+
+figure(13); clf;
+set(gcf, 'Color', 'w', 'Position', [100 100 1000 800]);
+for s = 1:2
+    if s == 1, fac = 1; else, fac = scaleV0; end
+    subplot(2, 1, s); hold on; grid on;
+    hEl = plot(tCyc*1e3, fac*faceEl.', '.-');
+    hMean = plot(tCyc*1e3, fac*faceMean, 'k-', 'LineWidth', 2.5);
+    hTar = yline(v0, 'r--', 'LineWidth', 1.5);
+    xlabel('Time [ms]'); ylabel('Amplitude [m/s]');
+    if s == 1
+        title('Face velocity per transducer: actual, as simulated');
+    else
+        title(sprintf('Face velocity per transducer: scaled so that the first-burst mean = target (x %.4f)', scaleV0));
+    end
+    lgd = [compose('%+.0f deg', angles_deg(:)); {'mean'}; {sprintf('target v_0 = %.4f m/s', v0)}];
+    legend([hEl; hMean; hTar], lgd, 'Location', 'eastoutside');
+end
 %%%%%%%%%%%%%%%
 % Angular coordinate of every XY grid point
 % thetaGrid = atan2(Yxy, Xxy);
