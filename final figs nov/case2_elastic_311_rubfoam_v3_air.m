@@ -379,32 +379,46 @@ catch
 end
 fprintf('=========================================================\n\n');
 
-%% PLOT: medium.density (log scale) with transducers marked
-fig = figure('Color', 'w', 'Position', [100 100 1300 600]);
-for sp = 1:2
-    subplot(1, 2, sp);
-    imagesc(x_vec*1e3, y_vec*1e3, log10(medium.density)');
-    set(gca, 'YDir', 'normal'); axis image; hold on;
-    colormap(gca, parula); clim([0 4]);
-    cb = colorbar; cb.Label.String = 'log_{10}(\rho) [kg/m^3]';
-    cb.Ticks = log10([AIR_RHO 93 1000 1436 7880]);
-    cb.TickLabels = {sprintf('%g air', AIR_RHO), '93 foam', '1000 water', '1436 rubber', '7880 steel'};
-    plot(x_vec(ixs)*1e3, y_vec(iys)*1e3, 'r.', 'MarkerSize', 4);
-    plot(focus_xy(1)*1e3, focus_xy(2)*1e3, 'k+', 'MarkerSize', 10, 'LineWidth', 1.5);
-    xlabel('x [mm]'); ylabel('y [mm]');
-    if sp == 1
-        for n = 1:numOfEl
-            text(1.08*xTr(n)*1e3, 1.08*yTr(n)*1e3, num2str(n), 'Color', 'r', ...
-                 'FontWeight', 'bold', 'HorizontalAlignment', 'center');
-        end
-        title(sprintf('log_{10} density, dx = %.1f mm; red = transducers, + = focus', dx*1e3));
-    else
-        xlim([-232 -200]); ylim([-16 16]);
-        title('Zoom at 180 deg: steel | rubber | foam | water');
-    end
+%% PLOT: material map (grey levels) with transducers and legend
+% labels: 1 air, 2 water, 3 foam, 4 rubber, 5 steel, 6 transducer (source) pixels
+matLab = zeros(Nx, Ny);
+matLab(air_mask)        = 1;
+matLab(waterOnly_mask)  = 2;
+matLab(foam_mask)       = 3;
+matLab(rub_mask)        = 4;
+matLab(steel_mask)      = 5;
+% transducers drawn over the full wall thickness (display only; the source
+% layer in the model is the outer 1 mm of the wall, source.u_mask)
+trWall = false(Nx, Ny);
+for n = 1:numOfEl
+    dTh = atan2(sin(thetaGrid - angles(n)), cos(thetaGrid - angles(n)));
+    trWall = trWall | (steel_mask & (Rout*dTh).^2 <= (trDiam/2)^2);
 end
+matLab(trWall | source.u_mask) = 6;
+matNames = {'air', 'water', ...
+            sprintf('foam (%g mm)', t_foam*1e3), sprintf('rubber (%g mm)', t_rub*1e3), ...
+            sprintf('steel (%g mm)', wallThi*1e3), 'transducers'};
+greys = [0.97; 0.82; 0.64; 0.44; 0.22; 0.00] * [1 1 1];   % light -> dark
+
+fig = figure('Color', 'w', 'Position', [100 60 900 820]);
+ax = axes(fig);
+imagesc(ax, x_vec*1e3, y_vec*1e3, matLab');
+set(ax, 'YDir', 'normal', 'FontSize', 11); axis(ax, 'image'); hold(ax, 'on');
+colormap(ax, greys); caxis(ax, [0.5 6.5]);
+for n = 1:numOfEl
+    text(ax, 1.07*xTr(n)*1e3, 1.07*yTr(n)*1e3, num2str(n), 'FontSize', 10, ...
+         'FontWeight', 'bold', 'HorizontalAlignment', 'center');
+end
+% legend: one dummy patch per region (air, water, foam, rubber, steel, transducers)
+hL = gobjects(1, 6);
+for k = 1:6
+    hL(k) = patch(ax, NaN, NaN, greys(k, :), 'EdgeColor', [0.3 0.3 0.3]);
+end
+legend(hL, matNames, 'Location', 'northeastoutside', 'FontSize', 11);
+xlabel(ax, 'x [mm]'); ylabel(ax, 'y [mm]');
+title(ax, '2D model geometry', 'FontWeight', 'normal', 'FontSize', 13);
 drawnow;
-print(fig, fullfile(figDir, [outTag 'geometry_check.png']), '-dpng', '-r130');
+print(fig, fullfile(figDir, [outTag 'geometry_check.png']), '-dpng', '-r200');
 
 if strcmp(RUN_MODE, 'geometry')
     fprintf('Geometry check done. Set RUN_MODE = ''focus'', ''maxmap'', ''onerun'' or ''peakfield'' to simulate.\n');
