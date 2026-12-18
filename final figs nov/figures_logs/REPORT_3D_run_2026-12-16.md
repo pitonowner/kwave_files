@@ -44,7 +44,7 @@ Highest |p| in the other materials: rubber 18.3 kPa, foam 0.68 kPa, steel 3839 k
 | File | Shows |
 |---|---|
 | `pmax_pmin_onerun.png` | Highest and lowest pressure at every point over the whole run |
-| `pmax_XY_peak_onerun.png`, `pmax_XZ_YZ_peak_onerun.png` | Maximum of \|p\| over the whole run, slices through the maximum |
+| `pmax_XY_peak_onerun.png` | Maximum of \|p\| over the whole run, XY slice through the maximum |
 | `peakfield_XY_onerun.png`, `peakfield_XZ_YZ_onerun.png` | Pressure field at t = 1.0686 ms, the moment of the maximum |
 | `peaktime_onerun.png` | Highest \|p\| in the water against time |
 | `focus_facevel_onerun.png` | Pressure and particle velocity at the focus, face velocity per element |

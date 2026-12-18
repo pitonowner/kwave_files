@@ -1,0 +1,104 @@
+===== SOURCE full, dx = 1 mm =====
+Running k-Wave elastic simulation...
+  start time: 17-Dec-2026 11:57:15
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In source_test_2D>simulate (line 197)
+In source_test_2D (line 14)
+In srctest_full (line 1)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 550.9811us, time steps: 21155
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 2.3729s
+  starting time loop...
+  estimated simulation time 6min 0.37331s...
+  GPU memory used: 2.1412 GB (of 95.5923 GB)
+  simulation completed in 4min 56.0603s
+  total computation time 4min 58.4537s
+
+--- calibration (input 1 x v0) ---
+AMP: [1 1 1 1 1 1 1 1]
+source cells per transducer: [90 91 90 93 93 90 91 90]
+first-burst velocity / v0, source cells:        [32.6 34.1 39.6 39.2 39.2 38.1 31.3 38.3]  mean 36.577, max/min 1.26
+first-burst velocity / v0, full wall thickness: [32.6 34.1 39.6 39.2 39.2 38.1 31.3 38.3]  max/min 1.26
+first-burst velocity / v0, water 5 mm inside:   [29 29.8 28.6 25.3 25.4 29 30.4 29.4]  max/min 1.20
+max|p| in water 47592.81 kPa at (-11.0, 0.0) mm; max|p| at the focus 25421.34 kPa; t_end 0.551 ms
+Running k-Wave elastic simulation...
+  start time: 17-Dec-2026 12:02:15
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In source_test_2D>simulate (line 197)
+In source_test_2D (line 16)
+In srctest_full (line 1)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 6.2791s
+  starting time loop...
+  estimated simulation time 25min 43.8857s...
+  GPU memory used: 4.2545 GB (of 95.5923 GB)
+  simulation completed in 25min 55.7358s
+  total computation time 26min 2.0381s
+
+--- ONE factor for all ---
+AMP: [0.02734 0.02734 0.02734 0.02734 0.02734 0.02734 0.02734 0.02734]
+source cells per transducer: [90 91 90 93 93 90 91 90]
+first-burst velocity / v0, source cells:        [0.892 0.932 1.08 1.07 1.07 1.04 0.856 1.05]  mean 1.000, max/min 1.26
+first-burst velocity / v0, full wall thickness: [0.892 0.932 1.08 1.07 1.07 1.04 0.856 1.05]  max/min 1.26
+first-burst velocity / v0, water 5 mm inside:   [0.792 0.815 0.782 0.691 0.695 0.794 0.832 0.804]  max/min 1.20
+max|p| in water 1642.26 kPa at (-11.0, 0.0) mm; max|p| at the focus 695.00 kPa; t_end 3.000 ms
+Running k-Wave elastic simulation...
+  start time: 17-Dec-2026 12:28:21
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D (line 385)
+In source_test_2D>simulate (line 197)
+In source_test_2D (line 19)
+In srctest_full (line 1)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 4.1435s
+  starting time loop...
+  estimated simulation time 23min 44.4305s...
+  GPU memory used: 4.2545 GB (of 95.5923 GB)
+  simulation completed in 25min 0.39239s
+  total computation time 25min 4.5471s
+
+--- one factor PER transducer ---
+AMP: [0.03066 0.02932 0.02525 0.02549 0.02554 0.02622 0.03192 0.02608]
+source cells per transducer: [90 91 90 93 93 90 91 90]
+first-burst velocity / v0, source cells:        [1 1 1 1 1 0.999 1 1]  mean 1.002, max/min 1.00
+first-burst velocity / v0, full wall thickness: [1 1 1 1 1 0.999 1 1]  max/min 1.00
+first-burst velocity / v0, water 5 mm inside:   [0.886 0.874 0.722 0.644 0.65 0.762 0.974 0.767]  max/min 1.51
+max|p| in water 1650.19 kPa at (-11.0, 0.0) mm; max|p| at the focus 704.09 kPa; t_end 3.000 ms
+SOURCE TEST full FINISHED OK

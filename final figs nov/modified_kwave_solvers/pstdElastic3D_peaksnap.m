@@ -449,8 +449,24 @@ num_outputs = nargout;
 snap_mask = single(sensor.snap_mask);
 sensor = rmfield(sensor, 'snap_mask');
 
+% PATCH: optional source.u_sig (1 x Nt) = one time signal for all source voxels;
+% source.ux, source.uy, source.uz are then amplitudes (number of voxels x 1).
+% Saves the memory of the full (voxels x Nt) source matrices.
+u_sig = [];
+if isfield(source, 'u_sig')
+    u_sig = source.u_sig;
+    source = rmfield(source, 'u_sig');
+end
+
 % run subscript to check inputs
 kspaceFirstOrder_inputChecking;
+
+% PATCH: with u_sig the source is active for the length of that signal
+if ~isempty(u_sig)
+    if flags.source_ux, flags.source_ux = numel(u_sig); end
+    if flags.source_uy, flags.source_uy = numel(u_sig); end
+    if flags.source_uz, flags.source_uz = numel(u_sig); end
+end
 
 % assign the lame parameters
 mu     = medium.sound_speed_shear.^2       .* medium.density;
@@ -818,12 +834,12 @@ for t_index = index_start:index_step:index_end
         if strcmp(source.u_mode, 'dirichlet')
             
             % enforce the source values as a dirichlet boundary condition
-            ux_split_x(u_source_pos_index) = source.ux(u_source_sig_index, t_index);
+            ux_split_x(u_source_pos_index) = u_src_val(source.ux, u_source_sig_index, t_index, u_sig);
             
         else
             
             % add the source values to the existing field values 
-            ux_split_x(u_source_pos_index) = ux_split_x(u_source_pos_index) + source.ux(u_source_sig_index, t_index);
+            ux_split_x(u_source_pos_index) = ux_split_x(u_source_pos_index) + u_src_val(source.ux, u_source_sig_index, t_index, u_sig);
             
         end
     end
@@ -831,12 +847,12 @@ for t_index = index_start:index_step:index_end
         if strcmp(source.u_mode, 'dirichlet')
             
             % enforce the source values as a dirichlet boundary condition        
-            uy_split_y(u_source_pos_index) = source.uy(u_source_sig_index, t_index);
+            uy_split_y(u_source_pos_index) = u_src_val(source.uy, u_source_sig_index, t_index, u_sig);
             
         else
             
             % add the source values to the existing field values 
-            uy_split_y(u_source_pos_index) = uy_split_y(u_source_pos_index) + source.uy(u_source_sig_index, t_index);
+            uy_split_y(u_source_pos_index) = uy_split_y(u_source_pos_index) + u_src_val(source.uy, u_source_sig_index, t_index, u_sig);
             
         end
     end    
@@ -844,12 +860,12 @@ for t_index = index_start:index_step:index_end
         if strcmp(source.u_mode, 'dirichlet')
             
             % enforce the source values as a dirichlet boundary condition        
-            uz_split_z(u_source_pos_index) = source.uz(u_source_sig_index, t_index);
+            uz_split_z(u_source_pos_index) = u_src_val(source.uz, u_source_sig_index, t_index, u_sig);
             
         else
             
             % add the source values to the existing field values 
-            uz_split_z(u_source_pos_index) = uz_split_z(u_source_pos_index) + source.uz(u_source_sig_index, t_index);
+            uz_split_z(u_source_pos_index) = uz_split_z(u_source_pos_index) + u_src_val(source.uz, u_source_sig_index, t_index, u_sig);
             
         end
     end    
@@ -1350,3 +1366,7 @@ title('Shear Stress (y-z plane)'), axis image;
 xlabel(['(All axes in ' prefix 'm)']);
 colormap(color_map); 
 drawnow;
+
+function v = u_src_val(A, sig_index, t_index, u_sig)
+% PATCH: source values at time step t_index
+if isempty(u_sig), v = A(sig_index, t_index); else, v = A(sig_index, 1) .* u_sig(t_index); end

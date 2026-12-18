@@ -1,0 +1,194 @@
+REPORT, FRIDAY 18 DECEMBER 2026
+3D vessel simulation with the full-wall source (3 ms), and nonlinear work
+===========================================================================
+
+1. SUMMARY
+----------
+- The 3D run finished without errors (17 Dec 13:24 -> 18 Dec 03:50, 14 h 25 min on one GPU).
+- Highest pressure in the water: 1035 kPa (rarefaction; compression +1014 kPa), at
+  x = -9.0, y = 0.0, z = -80.9 mm, at t = 2.83 ms. Same point as in the 16 Dec run (567 kPa).
+- The 8 transducers now send nearly equal sound into the water: mirrored transducers
+  differ by at most 2.5 % (2D test predicted 2.1 %).
+- Steady state is NOT reached at 3 ms. The 40 kHz field still changes by 24 % per
+  10 cycles and the maximum was still rising late in the run (it occurred at 2.83 ms).
+- Nonlinear water: the elastic solver with nonlinear water (option B) agrees with the
+  analytic plane-wave solution within about 1 % for harmonics 1-5 (section 6.3).
+  Nonlinear files are not on GitHub yet.
+
+
+2. WHAT CHANGED SINCE THE 16 DECEMBER RUN
+-----------------------------------------
+Script: case2_elastic_311_rubfoam_3D.m
+
+a) Source. Before: only the outer 1 mm cell of the wall, one factor for all elements.
+   Now: the whole wall thickness under each transducer (1.7 mm wall = 1 cell at 1 mm,
+   31380 source cells, 3909-3961 per element), one input factor for all elements.
+   Why: a 2D test at 1 mm (source_test_2D.m, 3 ms) compared four source types:
+
+     source                     wall velocity  water velocity  largest mirrored   max |p|
+                                max/min        max/min         mismatch in water
+     outer cell, one factor     1.87           1.29            27.6 %             1033 kPa
+     outer cell, per element    1.00           2.04            48.4 %             1063 kPa
+     full wall, one factor      1.26           1.20             2.1 %             1642 kPa
+     full wall, per element     1.00           1.51            15.5 %             1650 kPa
+
+   Equalising the wall velocity per element made the sound in the water LESS equal,
+   so the full wall with one factor was chosen.
+   Remaining cause of unequal elements: the round wall on a square 1 mm grid
+   (staircase) differs from element to element.
+
+b) Time 1.2 ms -> 3 ms, plus a steady-state check (blocks of 10 cycles) and figure.
+c) Solver pstdElastic3D_peaksnap: new optional input source.u_sig (one signal for all
+   source cells, amplitude per cell in source.ux/uy/uz). Saves about 29 GB GPU memory.
+   Checked against the old input: identical result (difference 0 / about 1e-5 relative).
+d) Scaling: results are scaled with calScale = v0 / (mean first-burst face velocity)
+   from the same run (linear model, no separate calibration run).
+e) Removed: the figure rubfoam3D_rho12_dx1_pmax_XZ_YZ_peak_onerun.png and its code.
+
+
+3. RESULTS OF THE 3 ms RUN
+--------------------------
+Log: figures_logs/rubfoam3D_rho12_dx1_fullwall_T3ms_onerun_log.txt
+
+Grid 464 x 464 x 296 (1 mm, + PML 20), dt 26.05 ns, 115182 steps, 0.451 s per step,
+GPU memory 45.1 GB of 95.6 GB. GPU temperature 83-86 C during the run.
+
+Face velocity (first burst 0.05-0.55 ms, scaled, target v0 = 0.1101 m/s):
+  per element on the wall / v0:        0.923 0.974 1.02 1.11 1.11 0.993 0.88 0.991  (max/min 1.26)
+  per element in water 5 mm inside / v0: 0.758 0.793 0.75 0.665 0.667 0.765 0.813 0.764 (max/min 1.22)
+  largest difference between mirrored elements in the water: 2.5 %
+  mean face velocity over the run changes between 0.89 and 1.16 x v0 (echoes load the wall)
+
+Pressure (water only, whole run):
+                              16 Dec (outer source, 1.2 ms)    18 Dec (full wall, 3 ms)
+  max |p|                     567 kPa                          1035 kPa
+  position (x, y, z) mm       (-9.0, 0.0, -80.9)               (-9.0, 0.0, -80.9)
+  time of the maximum         1.07 ms                          2.83 ms
+  max |p| reached by 1.25 ms  567 kPa                          893 kPa
+  focus (0, 0, -29.9) mm      333 kPa                          529 kPa (at 0.86 ms)
+  steel                       3839 kPa                         8054 kPa (169, 149, 129) mm
+  rubber / foam / air         18 / 0.7 / 66 kPa                28 / 1.2 / 68 kPa
+
+  - At the same time (about 1.2 ms) the new source gives about 1.6 x the old maximum.
+    The 2D test showed the same ratio (1642 / 1033 = 1.59). The rest of the increase
+    comes from the longer run (more echoes).
+  - The maximum sits on a vertical line near the vessel axis (x about -9 and +14 mm,
+    y = 0) along the whole water height (figure pmax_pmin, XZ plane), strongest
+    60 mm above the bottom. In the XY plane the field is a set of rings around the axis,
+    i.e. the cylindrical vessel focuses the sound onto its axis.
+  - The moment check is exact: |p| at the saved moment / max |p| = 1.000000.
+
+Steady-state check (976 water points, 40 kHz amplitude and phase):
+  block end   focus amplitude   highest |p| in water   change vs previous block
+  0.50 ms     309 kPa           641 kPa                82 %
+  1.00 ms     479 kPa           735 kPa                51 %
+  1.50 ms     262 kPa           883 kPa                38 %
+  2.00 ms     346 kPa           993 kPa                30 %
+  2.50 ms     331 kPa           927 kPa                28 %
+  3.00 ms     316 kPa           1035 kPa               24 %
+  The change per block falls slowly (82 % -> 24 %); the highest |p| per block has been
+  between about 930 and 1035 kPa since 1.75 ms. A steady state would need several more
+  ms; the true steady maximum is probably somewhat above 1035 kPa (estimate, not computed).
+
+Figures (figures_logs/rubfoam3D_rho12_dx1_fullwall_T3ms_*), all checked:
+  pmax_pmin_onerun.png         highest / lowest pressure, XY at z = -80.9 mm and XZ at y = 0
+  pmax_XY_peak_onerun.png      max |p| over the run, XY plane through the maximum
+  peakfield_XY_onerun.png,
+  peakfield_XZ_YZ_onerun.png   pressure at t = 2.83 ms (the moment of the maximum)
+  peaktime_onerun.png          highest |p| in the water against time
+  focus_facevel_onerun.png     pressure / velocity at the focus, face velocity per element
+  steady_state_onerun.png      the steady-state check above
+  geometry_check.png           geometry and source cells
+Result file rubfoam3D_rho12_dx1_fullwall_T3ms_results_onerun.mat is on GitHub; the large
+Pabs3D (228 MB) and Pfields3D (695 MB) files stay on the D: drive (GitHub limit 100 MB).
+
+
+4. LIMITS OF THE 3D RESULT
+--------------------------
+- Not in steady state at 3 ms (section 3).
+- The 1.7 mm wall is one grid cell at 1 mm. In 2D, the 1 mm grid gave a lower maximum
+  than 0.5 mm (outer source: 1033 kPa at 1 mm, 2024 kPa at 0.5 mm). The full-wall source
+  was not run at 0.5 mm, so the absolute 3D values are uncertain, probably low.
+- k-Wave reports "maximum supported compressional frequency 30 kHz": this is the foam
+  (60 m/s). Waves inside the foam are not resolved at 40 kHz. All other materials are
+  resolved (water 740 kHz, air 171 kHz).
+- Air density set to 12 kg/m^3 for stability (real value 1.2).
+- Linear model: no nonlinear propagation, no cavitation. At 1 MPa in water, cavitation
+  is likely in reality (rarefaction -1035 kPa), so the real field near the maximum
+  would differ.
+
+
+5. FILES ON GITHUB (branch br_kwave, folder "final figs nov")
+-------------------------------------------------------------
+Added / updated: case2_elastic_311_rubfoam_3D.m, modified_kwave_solvers/pstdElastic3D_peaksnap.m,
+source_test_2D.m (+ results, logs, comparison figure), the 3 ms results file, logs and figures,
+REPORT_3D_run_2026-12-16.md (figure list), this report.
+Removed: figures_logs/rubfoam3D_rho12_dx1_pmax_XZ_YZ_peak_onerun.png.
+Not pushed (by request): all nonlinear files (section 6).
+
+
+6. NONLINEAR WATER: WHAT WAS DONE (files not on GitHub yet)
+-----------------------------------------------------------
+6.1 Two 2D solvers (16 Dec), script case2_2D_nonlinear.m
+  Option A: kspaceFirstOrder2D_nlmask - k-Wave's own nonlinear fluid solver, with B/A
+            only in the water. Every material is a fluid: the steel has no shear or
+            bending waves.
+  Option B: pstdElastic2D_nonlin - the elastic solver used for all vessel runs, with one
+            change in the water: dp/dt = -(rho*c^2 + (2 + B/A)*p) * div(u).
+            To second order this is exactly the Westervelt equation
+            (beta = 1 + B/2A = 3.48 for water, B/A = 4.96). The steel stays elastic and linear.
+  Both are time-domain solvers: all harmonics are generated together and exchange
+  energy in both directions; no limit on the number of harmonics except the grid
+  (0.5 mm: 1.48 MHz in water, but only 60 kHz in the foam).
+
+6.2 2D vessel results (0.5 mm, 3 ms, outer-cell source, with rubber and foam)
+                        max |p| linear   max |p| nonlinear   2nd / 3rd harmonic at the
+                                                             focus (% of 40 kHz), caused
+                                                             by the nonlinearity
+  A (fluid)             1723.85 kPa      1724.29 kPa         2.72 % / 0.22 %
+  B (elastic)           2024.27 kPa      2024.90 kPa         2.77 % / 0.33 %
+  The nonlinearity changes the maximum by only 0.03 %. Fluid vs elastic differ by 17 %,
+  which is the missing shear / bending in the steel, not the nonlinearity.
+
+6.3 Check of option B against the analytic plane-wave solution (18 Dec)
+  Script nonlin_planewave_test.m. 40 kHz plane wave in lossless water, compared with the
+  Fubini solution p_n = P0 * 2/(n s) J_n(n s), s = distance / shock distance,
+  at 1 MPa (s up to 0.11) and 5 MPa (s up to 0.54), grids 1 mm and 0.5 mm.
+  RESULT: PASS (tolerance 2 %). Largest errors, distances 50-400 mm:
+                              0.5 mm grid      1 mm grid
+    40 kHz (fundamental)      0.03 %           0.02 %
+    80 kHz                    0.61 %           1.07 %
+    120 kHz                   1.35 %           2.54 % (at 50 mm, where it is only 7.7 kPa)
+    160 / 200 kHz             0.74 / 0.51 %    1.16 / 1.12 %
+  Example, 5 MPa at 400 mm: 80 kHz solver 1217.6 kPa vs analytic 1216.6 kPa.
+  The errors fall with distance (they are largest close to the source, where the
+  harmonics are small).
+  Two faults of the FIRST test set-up were found and fixed (not solver faults):
+   - a y-PML around a periodic plane wave: the source did not cover the PML cells and,
+     at 1 mm, launched a sideways wave that beat with the plane wave (amplitude
+     135-1840 kPa along x even in the linear run). Fix: no PML in y.
+   - the source sat inside nonlinear water; an additive velocity source then makes its
+     own 2nd harmonic at the source (+28 % at 50 mm). Fix: 2 mm of linear water around
+     the source. In the vessel models the source is in the (linear) steel, so this does
+     not apply there.
+  Conclusion: option B solves the Westervelt equation correctly for harmonics 1-5 on
+  both grids. Not yet tested: reflection at a steel wall, standing waves, 3D.
+
+6.4 Comparison with COMSOL (harmonic balance, frequency domain)
+  Pressure Acoustics, Frequency Domain at 40 kHz, then a second interface at 80 kHz with
+  the monopole domain source   Qm = -2*beta*w^2*p1^2 / (rho^2*c^4),   w = 2*pi*40 kHz,
+  peak amplitudes. This is the same Westervelt equation, so the plane-wave case
+  (nonlin_planewave_test.csv) can be compared directly. Coupling N harmonics both ways
+  needs Newton with split complex variables. COMSOL 6.4 with the Acoustics Module is
+  installed (permanent single-user licence).
+
+6.5 Next (planned for 18-20 Dec, to finish by Sunday 10:00)
+  - 3D version of option B (pstdElastic3D with the same water term); about 1 GB more
+    GPU memory than the linear run.
+  - Water-only check in 3D: own solver against kspaceFirstOrder3D (should agree).
+  - Vessel without foam and rubber (water, steel, air), 1 mm grid, 40 / 80 / 120 kHz
+    resolved in every material: 2D and 3D, fluid (kspaceFirstOrder2D/3D) and elastic
+    (own solver), each linear and nonlinear = 8 runs. 3D duration chosen from the
+    measured speed (plan 2 ms, about 10 h per 3D run).
+  - Compare: max |p| and position, maps, harmonics 1-3 at the focus and at the maximum,
+    nonlinear minus linear for each solver.
