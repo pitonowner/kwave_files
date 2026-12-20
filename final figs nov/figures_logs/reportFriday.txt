@@ -1,4 +1,4 @@
-REPORT, FRIDAY 18 DECEMBER 2026
+REPORT, FRIDAY 18 DECEMBER 2026 (updated Sunday 20 December: sections 6.5 and 6.6)
 3D vessel simulation with the full-wall source (3 ms), and nonlinear work
 ===========================================================================
 
@@ -14,6 +14,10 @@ REPORT, FRIDAY 18 DECEMBER 2026
 - Nonlinear water: the elastic solver with nonlinear water (option B) agrees with the
   analytic plane-wave solution within about 1 % for harmonics 1-5 (section 6.3).
   Nonlinear files are not on GitHub yet.
+- Update 20 Dec: 2D and 3D, elastic and fluid, linear and nonlinear vessel runs
+  (8 runs, no rubber/foam): the nonlinearity changes the maximum by less than 1 %
+  (+0.8 % in 2D, -0.4 % in 3D); both solvers agree (section 6.5).
+- About 10 ms (not 5 ms) is needed for steady state (section 6.6).
 
 
 2. WHAT CHANGED SINCE THE 16 DECEMBER RUN
@@ -182,13 +186,61 @@ Not pushed (by request): all nonlinear files (section 6).
   needs Newton with split complex variables. COMSOL 6.4 with the Acoustics Module is
   installed (permanent single-user licence).
 
-6.5 Next (planned for 18-20 Dec, to finish by Sunday 10:00)
-  - 3D version of option B (pstdElastic3D with the same water term); about 1 GB more
-    GPU memory than the linear run.
-  - Water-only check in 3D: own solver against kspaceFirstOrder3D (should agree).
-  - Vessel without foam and rubber (water, steel, air), 1 mm grid, 40 / 80 / 120 kHz
-    resolved in every material: 2D and 3D, fluid (kspaceFirstOrder2D/3D) and elastic
-    (own solver), each linear and nonlinear = 8 runs. 3D duration chosen from the
-    measured speed (plan 2 ms, about 10 h per 3D run).
-  - Compare: max |p| and position, maps, harmonics 1-3 at the focus and at the maximum,
-    nonlinear minus linear for each solver.
+6.5 Done 18-19 Dec: 3D solvers and the 2D / 3D vessel comparison (update of 20 Dec)
+  Solvers:
+  - pstdElastic3D_nonlin: 3D version of option B (same water term as in 2D).
+  - kspaceFirstOrder3D_nlmask: k-Wave's 3D fluid solver, B/A only in the water. Added a
+    source option u_sig (one signal x per-voxel amplitudes): the full source matrix,
+    31380 voxels x 115182 steps, exceeds the 2^31-element limit of one GPU array (the
+    first 3D fluid run failed on this). Same result as the full matrix to 1e-13
+    (double-precision test).
+  3D plane-wave check (nonlin_planewave_test3D.m, 1 mm, 5 MPa): PASS. Both 3D solvers
+  agree with Fubini within about 1.2 %, and with each other within 1.6 % (80-200 kHz).
+
+  Vessel runs: no rubber and no foam (water, steel, air), 1 mm grid (40 / 80 / 120 kHz
+  resolved in every material), full-wall source, 3 ms, lossless. Linear runs scaled to
+  the same wall velocity v0; each nonlinear run uses the input of its linear run x
+  calScale, so both have the same source. 8 runs, scripts case2_nonlin_2D.m,
+  case2_nonlin_3D.m, comparison compare_nonlin.m.
+  Run times (one GPU): 2D 5-9 min; 3D elastic 10.8 h, 3D fluid 5.8 h per run.
+
+                          2D elastic   2D fluid    3D elastic   3D fluid
+  max |p| linear [kPa]      1320.5      1397.0       835.5        903.8
+  max |p| nonlinear [kPa]   1330.6      1407.9       831.9        899.6
+  change by nonlinearity    +0.77 %     +0.78 %     -0.43 %      -0.46 %
+  map difference (rms)       0.44 %      0.43 %      0.23 %       0.22 %
+  80 kHz at the focus        3.1 %       2.6 %       4.0 %        3.1 %
+  80 kHz near the maximum    0.6 %       0.5 %       0.3 %        0.3 %
+  120 kHz (largest)          0.03 %      0.03 %      0.04 %       0.03 %
+  (harmonics = harmonic fit of nonlinear minus linear over the last 10 cycles, in % of
+   the local 40 kHz amplitude of the linear run; position of the maximum: (5, 0) mm in
+   2D, (8, 0, 15.1) mm in 3D, the same for linear and nonlinear)
+
+  Conclusions:
+  - The nonlinear solvers stay close to the linear ones: the maximum changes by less
+    than 1 % and the map by less than 0.5 % rms at this source level.
+  - Own elastic solver and k-Wave's fluid solver give the same nonlinear effect in 2D
+    and 3D. Their 6-8 % difference in pressure is already in the linear runs (steel as
+    a fluid in k-Wave), not caused by the nonlinearity.
+  - 2D and 3D differ: 3D pressures are about 35 % lower (in 2D the source is an
+    infinitely long cylinder), and in 3D the nonlinear maximum goes DOWN (energy moves
+    from 40 to 80 kHz) while in 2D it goes up. 2D is not a substitute for 3D here.
+  - The 2nd harmonic is clear (up to 3-5 % of 40 kHz); the 3rd is negligible (0.03 %).
+    For COMSOL harmonic balance, 40 + 80 kHz is enough at this level.
+  - Not in steady state at 3 ms (field change 20-23 % per 10 cycles at the end), so the
+    percentages describe the 3 ms state.
+  Files (D: drive, not on GitHub): nl_compare_T3ms_log.txt, nl_compare_T3ms.csv,
+  nl_compare_T3ms_maps.png, nl2D_* / nl3D_* results.
+
+6.6 How long a run is needed for steady state
+  Field change per 10 cycles in the 3 ms run with rubber and foam (section 3):
+  29.8 % at 2.0 ms, 27.8 / 27.5 / 25.1 % at 2.25 / 2.5 / 2.75 ms, 23.6 % at 3.0 ms.
+  This falls by about 21 % per ms (time constant about 4 ms). Extrapolated:
+  about 15 % at 5 ms, about 10 % at 6.5 ms, about 5 % at 9-10 ms.
+  So 5 ms is NOT enough for steady state; about 10 ms is needed for a 5 % criterion.
+  Cost at 1 mm with rubber and foam (0.451 s/step): 5 ms about 24 h, 10 ms about 48 h.
+  The runs without absorbers (section 6.5) are lossless and may take even longer.
+  Cheaper options:
+  - run the 2D model to 20 ms first (under an hour) to see when it settles;
+  - a frequency-domain model (COMSOL, 40 kHz) gives the steady state directly;
+  - fit the growth of the 40 kHz amplitude and extrapolate (estimate only).
