@@ -1,4 +1,4 @@
-REPORT, FRIDAY 18 DECEMBER 2026 (updated Sunday 20 December: sections 6.5 and 6.6)
+REPORT, FRIDAY 18 DECEMBER 2026 (updated 20 December: sections 6.5, 6.6; 22 December: 6.7)
 3D vessel simulation with the full-wall source (3 ms), and nonlinear work
 ===========================================================================
 
@@ -17,7 +17,13 @@ REPORT, FRIDAY 18 DECEMBER 2026 (updated Sunday 20 December: sections 6.5 and 6.
 - Update 20 Dec: 2D and 3D, elastic and fluid, linear and nonlinear vessel runs
   (8 runs, no rubber/foam): the nonlinearity changes the maximum by less than 1 %
   (+0.8 % in 2D, -0.4 % in 3D); both solvers agree (section 6.5).
-- About 10 ms (not 5 ms) is needed for steady state (section 6.6).
+- About 10 ms (not 5 ms) is needed for steady state (section 6.6; estimate of 20 Dec,
+  now measured in section 6.7).
+- Update 22 Dec: long runs (3D 10 ms without rubber/foam; 2D 20 ms with and without)
+  measured the settling time (section 6.7). 3D settles below 5 % per 10 cycles after 5.0 ms and
+  below 2 % after 6.75 ms. The steady 40 kHz maximum in 3D is 638 kPa, 0.76 of the
+  3 ms maximum (835.5 kPa), which was a start-up peak. With rubber and foam (2D only)
+  settling is slower: 5 % after 13.5 ms.
 
 
 2. WHAT CHANGED SINCE THE 16 DECEMBER RUN
@@ -244,3 +250,49 @@ Not pushed (by request): all nonlinear files (section 6).
   - run the 2D model to 20 ms first (under an hour) to see when it settles;
   - a frequency-domain model (COMSOL, 40 kHz) gives the steady state directly;
   - fit the growth of the 40 kHz amplitude and extrapolate (estimate only).
+  (This estimate is replaced by the measurements in section 6.7.)
+
+6.7 Done 20-22 Dec: measured settling time (2D 20 ms, 3D 10 ms)
+  Scripts: settle_2D.m (2D, 1 mm, pstdElastic2D) and settle_3D.m (3D, 1 mm,
+  pstdElastic3D_nonlin, linear water). Same full-wall source and wall velocity as in
+  section 6.5; lossless. Measure: 40 kHz amplitude fitted per block of 10 cycles
+  (0.25 ms) at the sensor points; change = rms of the difference between consecutive
+  blocks / rms of the block. In 3D the 40 kHz amplitude of the whole water volume is
+  also computed (lock-in over 10 cycles) in windows ending at 3, 5, 7.5, 9.75, 10 ms.
+
+  Change per 10 cycles stays below:
+                         10 %       5 %        2 %        1 %
+  3D, no absorbers       3.5 ms     5.0 ms     6.75 ms    8.5 ms
+  2D, no absorbers       6.25 ms    7.75 ms    10.75 ms   14.0 ms
+  2D, rubber + foam      9.5 ms     13.5 ms    17.75 ms   not reached (20 ms)
+
+  Maximum pressure in the water:
+                         whole run (start-up)      steady (end of run)       ratio
+  3D, no absorbers       835.5 kPa at 1.7 ms       638 kPa (40 kHz ampl.)    0.76
+  2D, no absorbers       1319 kPa at 0.5 ms        710-730 kPa (block max)   about 0.55
+  2D, rubber + foam      1642 kPa in the 1st ms    865-895 kPa (block max)   about 0.54
+  3D steady maximum at (8, 0, 16) mm, at the same place as the start-up maximum
+  (8, 0, 15.1) mm. Focus 40 kHz amplitude in 3D: steady at about 118 kPa (113.7 kPa
+  at 3 ms).
+
+  3D whole-water 40 kHz amplitude per window:
+    window end [ms]           3.0     5.0     7.5     9.75    10.0
+    max amplitude [kPa]       666.7   619.7   638.5   637.1   638.2
+    field change vs 10 ms     18.9 %  6.6 %   2.1 %   0.8 %   -
+  From 7.5 ms on the maximum stays within 0.3 %.
+
+  Conclusions:
+  - The 3 ms maxima (sections 1, 6.5) are start-up peaks, not the steady state. The
+    steady maximum is about 0.76 of them in 3D and about 0.55 in 2D.
+  - 3D settles faster than 2D (energy spreads out in 3D; in 2D the source is an
+    infinitely long cylinder): 7.5 ms is enough in 3D for a 2 % criterion.
+  - The absorbers slow the settling in 2D (5 % after 13.5 instead of 7.75 ms) and
+    leave a slow beat of about 2 ms (focus 20-75 kPa). Possible cause: a resonance in
+    the foam layer, which is under-resolved at 1 mm (foam needs 0.5-0.75 mm).
+  - A 3D run with rubber and foam would need about 7-10 ms. Cost at 1 mm: 0.451 s per
+    step, i.e. about 34-48 h. Finer foam resolution needs 2.4-8x the cells and does
+    not fit in the GPU memory (96 GB).
+  Run times: 3D 10 ms 35.5 h (0.333 s per step, 32-35 GB GPU memory); 2D 20 ms
+  68-70 min.
+  Files (D: drive, not on GitHub): settle3D_nolayers_T10ms_log.txt / .png /
+  _results.mat / _lockin3D.mat (2.6 GB), settle_2D_nolayers_T20ms_*, settle_2D_rubfoam_T20ms_*.
