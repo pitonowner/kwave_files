@@ -1,0 +1,10 @@
+fluid    linear     max|p|  1723.85 kPa at ( -11.0,    0.5) mm | max  +1618.78 | min  -1723.85 kPa | face v 1.000 x target
+fluid    nonlinear  max|p|  1724.29 kPa at ( -11.0,    0.0) mm | max  +1620.43 | min  -1724.29 kPa | face v 1.000 x target
+fluid    map difference nonlinear - linear in water: rms 0.44 % of the rms linear map, largest 14.9 kPa
+elastic  linear     max|p|  2024.27 kPa at ( -11.0,    0.5) mm | max  +1900.40 | min  -2024.27 kPa | face v 1.000 x target
+elastic  nonlinear  max|p|  2024.90 kPa at ( -11.0,    0.5) mm | max  +1902.79 | min  -2024.90 kPa | face v 1.000 x target
+elastic  map difference nonlinear - linear in water: rms 0.53 % of the rms linear map, largest 11.6 kPa
+fluid    focus            largest |nonlinear - linear| over the run 12.47 kPa; difference at 40/80/120/160/200 kHz, last 10 cycles: [0.027 2.723 0.219 0.03 0.017] % of the 40 kHz amplitude (210 kPa)
+fluid    (-11.0, 0.5) mm  largest |nonlinear - linear| over the run 9.74 kPa; difference at 40/80/120/160/200 kHz, last 10 cycles: [0.008 0.231 0.012 0.003 0.001] % of the 40 kHz amplitude (1444 kPa)
+elastic  focus            largest |nonlinear - linear| over the run 17.71 kPa; difference at 40/80/120/160/200 kHz, last 10 cycles: [0.038 2.768 0.325 0.046 0.013] % of the 40 kHz amplitude (247 kPa)
+elastic  (-11.0, 0.5) mm  largest |nonlinear - linear| over the run 13.23 kPa; difference at 40/80/120/160/200 kHz, last 10 cycles: [0.012 0.199 0.017 0.004 0.001] % of the 40 kHz amplitude (1719 kPa)

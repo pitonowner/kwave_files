@@ -1,0 +1,32 @@
+SOLVER = fluid, linear, RUN_MODE = calibrate
+Grid 1040 x 1040, dt 13.023 ns, 44153 steps, 1750 source pixels, AMP 1.00000
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+Running k-Wave simulation...
+  start time: 16-Dec-2026 18:30:46
+  reference sound speed: 5759m/s
+  WARNING: time step may be too large for a stable simulation.
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder2D_nlmask (line 537)
+In case2_2D_nonlinear (line 132)
+In nonlin_chain>runOne (line 16)
+In nonlin_chain (line 7)
+In run (line 100)] 
+  dt: 13.0231ns, t_end: 574.9957us, time steps: 44153
+  input grid size: 1040 by 1040 grid points (520 by 520mm)
+  maximum supported frequency: 60kHz
+  expanding computational grid...
+  computational grid size: 1080 by 1080 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 8.6263s
+  starting time loop...
+  estimated simulation time 20min 29.0747s...
+  GPU memory used: 2.5084 GB (of 95.5923 GB)
+  simulation completed in 5min 19.045s
+  total computation time 5min 27.6778s
+Simulation time: 5.3 min
+First-burst face velocity: 5.09080 m/s = 46.231 x target
+CALIBRATION (fluid): AMP = 0.02163 saved to D:\kwavefolder_dmitriibe\final figs nov\code\nonlin2D_fluid_calibration.mat

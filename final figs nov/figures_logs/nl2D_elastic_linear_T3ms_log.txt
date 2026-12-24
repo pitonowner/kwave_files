@@ -1,0 +1,32 @@
+2D: SOLVER = elastic, linear, T_END = 3.000 ms, dx = 1.00 mm
+Running k-Wave elastic simulation...
+  start time: 18-Dec-2026 05:07:33
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 398)
+In case2_nonlin_2D (line 80)
+In chain_nl>one (line 42)
+In chain_nl (line 26)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 472 by 472 grid points (472 by 472mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 512 by 512 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 0 nonlinear nodes
+  precomputation completed in 7.6096s
+  starting time loop...
+  estimated simulation time 41min 40.8454s...
+  GPU memory used: 4.3306 GB (of 95.5923 GB)
+  simulation completed in 8min 46.4256s
+  total computation time 8min 54.0463s
+First-burst face velocity 0.9992 x target (calScale 1.00082); water velocity / v0 [0.853 0.967 0.713 0.781 0.775 0.73 0.99 0.875], mirrored mismatch 2.6 %
+Max |p| in water 1320.46 kPa at (5.0, 0.0) mm; harmonics 40/80/120 kHz [kPa] focus [434.2 2.321 2.827], near max (5.0, 0.0) mm [635.3 2.02 1.31]
+Simulation 8.8 min
+RUN FINISHED OK
+### nl2D_elastic_linear_T3ms finished OK

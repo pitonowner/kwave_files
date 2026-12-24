@@ -1,0 +1,36 @@
+SOLVER = fluid, nonlinear, RUN_MODE = onerun
+Grid 1040 x 1040, dt 13.023 ns, 230362 steps, 1750 source pixels, AMP 0.02163
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+Running k-Wave simulation...
+  start time: 16-Dec-2026 19:00:27
+  reference sound speed: 5759m/s
+  WARNING: time step may be too large for a stable simulation.
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder2D_nlmask (line 537)
+In case2_2D_nonlinear (line 132)
+In nonlin_chain>runOne (line 16)
+In nonlin_chain (line 7)
+In run (line 100)] 
+  dt: 13.0231ns, t_end: 3ms, time steps: 230362
+  input grid size: 1040 by 1040 grid points (520 by 520mm)
+  maximum supported frequency: 60kHz
+  expanding computational grid...
+  computational grid size: 1080 by 1080 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 16.5147s
+  starting time loop...
+  estimated simulation time 18min 17.7763s...
+  GPU memory used: 6.0963 GB (of 95.5923 GB)
+  simulation completed in 18min 3.9113s
+  total computation time 18min 20.4172s
+Simulation time: 18.1 min
+First-burst face velocity: 0.11012 m/s = 1.000 x target
+Max |p| in water: 1724.29 kPa at x = -11.0, y = 0.0 mm
+Highest / lowest pressure in water: +1620.43 / -1724.29 kPa
+Harmonics 1-5, last 10 cycles [kPa]: focus [210.3 12.9 4.956 3.206 2.519] | (-11.0, 0.5) mm [1444 2.182 2.58 1.377 0.7526]
+Saved D:\kwavefolder_dmitriibe\final figs nov\code\nonlin2D_fluid_nonlinear.mat
+RUN FINISHED OK

@@ -1,0 +1,30 @@
+2D: SOLVER = fluid, nonlinear, T_END = 3.000 ms, dx = 1.00 mm
+Running k-Wave simulation...
+  start time: 18-Dec-2026 05:30:23
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder2D_nlmask (line 537)
+In case2_nonlin_2D (line 79)
+In chain_nl>one (line 42)
+In chain_nl (line 26)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 472 by 472 grid points (472 by 472mm)
+  maximum supported frequency: 171.5kHz
+  expanding computational grid...
+  computational grid size: 512 by 512 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 3.9662s
+  starting time loop...
+  estimated simulation time 6min 58.9377s...
+  GPU memory used: 4.3306 GB (of 95.5923 GB)
+  simulation completed in 4min 45.4171s
+  total computation time 4min 49.3851s
+First-burst face velocity 1.0000 x target (calScale 1.00000); water velocity / v0 [0.907 0.986 0.719 0.817 0.808 0.73 0.999 0.895], mirrored mismatch 1.5 %
+Max |p| in water 1407.92 kPa at (5.0, 0.0) mm; harmonics 40/80/120 kHz [kPa] focus [394.3 13.82 3.053], near max (5.0, 0.0) mm [652 6.172 2.426]
+Simulation 4.8 min
+RUN FINISHED OK
+### nl2D_fluid_nonlinear_T3ms finished OK

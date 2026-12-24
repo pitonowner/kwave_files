@@ -1,0 +1,37 @@
+SOLVER = elastic, linear, RUN_MODE = onerun
+Grid 1040 x 1040, dt 13.023 ns, 230362 steps, 1750 source pixels, AMP 0.02538
+GPU: NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition
+Running k-Wave elastic simulation...
+  start time: 16-Dec-2026 19:18:49
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 398)
+In case2_2D_nonlinear (line 134)
+In nonlin_chain>runOne (line 16)
+In nonlin_chain (line 7)
+In run (line 100)] 
+  dt: 13.0231ns, t_end: 3ms, time steps: 230362
+  input grid size: 1040 by 1040 grid points (520 by 520mm)
+  maximum supported compressional frequency: 60kHz
+  maximum supported shear frequency: 3.134MHz
+  expanding computational grid...
+  computational grid size: 1080 by 1080 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 0 nonlinear nodes
+  precomputation completed in 18.5961s
+  starting time loop...
+  estimated simulation time 33min 13.1058s...
+  GPU memory used: 6.0963 GB (of 95.5923 GB)
+  simulation completed in 25min 15.3786s
+  total computation time 25min 33.9962s
+Simulation time: 25.3 min
+First-burst face velocity: 0.11012 m/s = 1.000 x target
+Max |p| in water: 2024.27 kPa at x = -11.0, y = 0.5 mm
+Highest / lowest pressure in water: +1900.40 / -2024.27 kPa
+Harmonics 1-5, last 10 cycles [kPa]: focus [247.3 9.534 5.276 3.563 2.688] | (-11.0, 0.5) mm [1719 4.191 3.028 1.561 0.8963]
+Saved D:\kwavefolder_dmitriibe\final figs nov\code\nonlin2D_elastic_linear.mat
+RUN FINISHED OK
