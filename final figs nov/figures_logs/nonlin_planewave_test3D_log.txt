@@ -1,0 +1,172 @@
+Running k-Wave elastic simulation...
+  start time: 18-Dec-2026 04:44:30
+  reference sound speed: 1480m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D_nonlin (line 476)
+In nonlin_planewave_test3D (line 47)
+In run_pw3d (line 5)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 650.0087us, time steps: 24957
+  input grid size: 440 by 16 by 16 grid points (440 by 16 by 16mm)
+  maximum supported compressional frequency: 740kHz
+  maximum supported shear frequency: 0Hz
+  expanding computational grid...
+  computational grid size: 480 by 16 by 16 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 2.749s
+  starting time loop...
+  estimated simulation time 17min 49.0955s...
+  GPU memory used: 1.6998 GB (of 95.5923 GB)
+  simulation completed in 7min 12.3881s
+  total computation time 7min 15.1502s
+elastic false: 7.2 min (17.33 ms per step)
+  linear: amplitude spread 0.002 %, 2nd harmonic 0.0000 %
+Running k-Wave elastic simulation...
+  start time: 18-Dec-2026 04:51:46
+  reference sound speed: 1480m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D_nonlin (line 476)
+In nonlin_planewave_test3D (line 47)
+In run_pw3d (line 5)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 650.0087us, time steps: 24957
+  input grid size: 440 by 16 by 16 grid points (440 by 16 by 16mm)
+  maximum supported compressional frequency: 740kHz
+  maximum supported shear frequency: 0Hz
+  expanding computational grid...
+  computational grid size: 480 by 16 by 16 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 0.42114s
+  starting time loop...
+  nonlinear patch: 109568 nonlinear nodes
+  estimated simulation time 9min 55.1775s...
+  GPU memory used: 1.7017 GB (of 95.5923 GB)
+  simulation completed in 7min 4.9062s
+  total computation time 7min 5.3329s
+elastic true: 7.1 min (17.03 ms per step)
+    x [mm]   n solver [kPa] Fubini [kPa]     error
+     49.50   1     4997.352     4997.488    -0.00%
+     99.50   1     4989.260     4989.306    -0.00%
+    149.50   1     4975.063     4975.464    -0.01%
+    199.50   1     4955.683     4955.991    -0.01%
+    249.50   1     4931.066     4930.933     0.00%
+    299.50   1     4899.746     4900.346    -0.01%
+    349.50   1     4863.421     4864.299    -0.02%
+    399.50   1     4823.002     4822.875     0.00%
+     49.50   2      159.980      158.292     1.07%
+     99.50   2      327.030      325.263     0.54%
+    149.50   2      490.805      489.282     0.31%
+    199.50   2      650.533      648.868     0.26%
+    249.50   2      804.184      802.591     0.20%
+    299.50   2      950.333      949.086     0.13%
+    349.50   2     1088.749     1087.072     0.15%
+    399.50   2     1216.324     1215.362     0.08%
+     99.50   3       32.126       31.796     1.04%
+    149.50   3       72.604       72.113     0.68%
+    199.50   3      127.871      127.239     0.50%
+    249.50   3      196.265      195.484     0.40%
+    299.50   3      275.663      274.756     0.33%
+    349.50   3      363.610      362.629     0.27%
+    399.50   3      457.416      456.408     0.22%
+    199.50   4       29.789       29.553     0.80%
+    249.50   4       56.709       56.375     0.59%
+    299.50   4       94.601       94.135     0.50%
+    349.50   4      143.664      143.077     0.41%
+    399.50   4      203.259      202.578     0.34%
+    299.50   5       35.650       35.406     0.69%
+    349.50   5       62.294       61.955     0.55%
+    399.50   5       99.096       98.642     0.46%
+Running k-Wave simulation...
+  start time: 18-Dec-2026 04:58:51
+  reference sound speed: 1480m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder3D_nlmask (line 575)
+In nonlin_planewave_test3D (line 50)
+In run_pw3d (line 5)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 650.0087us, time steps: 24957
+  input grid size: 440 by 16 by 16 grid points (440 by 16 by 16mm)
+  maximum supported frequency: 740kHz
+  expanding computational grid...
+  computational grid size: 480 by 16 by 16 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 0.44305s
+  starting time loop...
+  estimated simulation time 3min 55.5581s...
+  GPU memory used: 1.7017 GB (of 95.5923 GB)
+  simulation completed in 1min 4.0989s
+  total computation time 1min 4.546s
+fluid false: 1.1 min (2.57 ms per step)
+  linear: amplitude spread 0.002 %, 2nd harmonic 0.0000 %
+Running k-Wave simulation...
+  start time: 18-Dec-2026 04:59:56
+  reference sound speed: 1480m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder3D_nlmask (line 575)
+In nonlin_planewave_test3D (line 50)
+In run_pw3d (line 5)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 650.0087us, time steps: 24957
+  input grid size: 440 by 16 by 16 grid points (440 by 16 by 16mm)
+  maximum supported frequency: 740kHz
+  expanding computational grid...
+  computational grid size: 480 by 16 by 16 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 0.22974s
+  starting time loop...
+  estimated simulation time 1min 45.2551s...
+  GPU memory used: 1.7017 GB (of 95.5923 GB)
+  simulation completed in 1min 5.0523s
+  total computation time 1min 5.2839s
+fluid true: 1.1 min (2.61 ms per step)
+    x [mm]   n solver [kPa] Fubini [kPa]     error
+     49.50   1     4997.292     4997.488    -0.00%
+     99.50   1     4989.074     4989.306    -0.00%
+    149.50   1     4975.398     4975.464    -0.00%
+    199.50   1     4955.737     4955.991    -0.01%
+    249.50   1     4930.418     4930.933    -0.01%
+    299.50   1     4900.053     4900.346    -0.01%
+    349.50   1     4864.041     4864.299    -0.01%
+    399.50   1     4822.175     4822.875    -0.01%
+     49.50   2      160.031      158.292     1.10%
+     99.50   2      326.893      325.263     0.50%
+    149.50   2      491.002      489.282     0.35%
+    199.50   2      650.443      648.868     0.24%
+    249.50   2      804.092      802.591     0.19%
+    299.50   2      950.657      949.086     0.17%
+    349.50   2     1088.319     1087.072     0.11%
+    399.50   2     1216.785     1215.362     0.12%
+     99.50   3       32.179       31.796     1.20%
+    149.50   3       72.654       72.113     0.75%
+    199.50   3      127.916      127.239     0.53%
+    249.50   3      196.273      195.484     0.40%
+    299.50   3      275.644      274.756     0.32%
+    349.50   3      363.599      362.629     0.27%
+    399.50   3      457.435      456.408     0.23%
+    199.50   4       29.805       29.553     0.85%
+    249.50   4       56.761       56.375     0.68%
+    299.50   4       94.632       94.135     0.53%
+    349.50   4      143.706      143.077     0.44%
+    399.50   4      203.311      202.578     0.36%
+    299.50   5       35.670       35.406     0.74%
+    349.50   5       62.337       61.955     0.62%
+    399.50   5       99.154       98.642     0.52%
+largest difference elastic vs fluid, harmonics 2-5: 1.58 %
+RESULT: PASS (tolerance 2 %)
+TEST FINISHED OK

@@ -1,0 +1,37 @@
+SOLVER = fluid, linear, T_END = 3.000 ms, RUN_MODE = onerun, tag nl3D_fluid_linear_T3ms_
+Input factor AMP = 0.02734 (results scaled with calScale)
+Grid 464 x 464 x 296, dt 26.046 ns, 115182 steps; source 31380 voxels; sensors 8820 (axis lines 4374)
+Running k-Wave simulation...
+  start time: 19-Dec-2026 03:31:56
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In kspaceFirstOrder3D_nlmask (line 580)
+In case2_nonlin_3D (line 132)
+In chain_fluid3d>one (line 41)
+In chain_fluid3d (line 25)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 464 by 464 by 296 grid points (464 by 464 by 296mm)
+  maximum supported frequency: 171.5kHz
+  expanding computational grid...
+  computational grid size: 504 by 504 by 336 grid points
+  u_sig source: 115182 samples x per-voxel amplitudes
+  casting variables to gpuArray type...
+  precomputation completed in 12.1916s
+  starting time loop...
+  estimated simulation time 6hours 59min 14.5855s...
+  GPU memory used: 26.024 GB (of 95.5923 GB)
+  simulation completed in 5hours 44min 47.6717s
+  total computation time 5hours 44min 59.9418s
+Simulation time: 344.8 min (0.180 s per step)
+First-burst face velocity 0.10761 m/s = 0.9773 x target (calScale 1.02325) -> linear run: results scaled
+  velocity / v0 per transducer, wall: [1.04 1.15 1.05 1.03 1.01 0.905 0.909 0.902] | water 5 mm inside: [0.778 0.818 0.756 0.689 0.685 0.764 0.841 0.791] | mirrored mismatch in water 2.7 %
+Max |p| in water 903.80 kPa at (8.0, 0.0, 15.1) mm; highest / lowest +895.45 / -903.80 kPa
+Harmonics 40/80/120 kHz, last 10 cycles [kPa]: focus [150.7 0.2829 0.4852] | point nearest the max (8.0, 0.0, 15.1) mm [740.5 1.244 0.57]
+Steady state: field change vs 10 cycles earlier at the end 22.7 %; focus amplitude last 10 cycles 154.0 kPa
+Saved D:\kwavefolder_dmitriibe\final figs nov\code\nl3D_fluid_linear_T3ms_results_onerun.mat
+RUN FINISHED OK
+### nl3D_fluid_linear_T3ms finished OK

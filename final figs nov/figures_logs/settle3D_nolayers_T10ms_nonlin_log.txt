@@ -1,0 +1,112 @@
+settle_3D: no layers, nonlinear water (B/A 4.96), elastic, T_END = 10.00 ms, started 23-Dec-2026 19:30:56
+Input factor AMP = 0.02734 x calScale 0.99094 = 0.02709 (from the 3 ms linear run; no scaling)
+Grid 464 x 464 x 296, dt 26.046 ns, 383934 steps; sensors 2326 (pressure only); lock-in windows of 9598 steps ending at [3 5 7.5 9.75 10] ms
+Running k-Wave elastic simulation...
+  start time: 23-Dec-2026 19:30:59
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D_nonlin (line 484)
+In settle_3D (line 105)
+In chain_nonlin_settle>@()settle_3D(10e-3,10,10,true) (line 18)
+In chain_nonlin_settle (line 22)] 
+  dt: 26.0462ns, t_end: 10ms, time steps: 383934
+  input grid size: 464 by 464 by 296 grid points (464 by 464 by 296mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 504 by 504 by 336 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 17.412s
+  starting time loop...
+  nonlinear patch: 44529240 nonlinear nodes
+  estimated simulation time 37hours 9min 10.9647s...
+  GPU memory used: 36.3423 GB (of 95.5923 GB)
+  simulation completed in 36hours 30min 51.661s
+  total computation time 36hours 31min 13.6097s
+Simulation time: 2190.9 min (0.342 s per step)
+Whole-run max |p| in water 831.9 kPa at (8.0, 0.0, 15.1) mm, t = 1.717 ms
+
+block end [ms] | focus 40 kHz [kPa] | rms 40 kHz sensors [kPa] | max|p| sensors [kPa] | max|p| whole water [kPa] | change vs previous [%] | vs end [%]
+    0.25 |    119.2 |    105.4 |    331.7 |    339.8 |     NaN |   56.62
+    0.50 |    319.3 |    114.5 |    380.1 |    533.5 |   27.31 |   51.42
+    0.75 |    228.7 |    103.0 |    433.0 |    584.2 |   30.81 |   41.15
+    1.00 |     66.4 |    102.5 |    459.9 |    598.8 |   27.03 |   38.93
+    1.25 |     48.1 |    102.7 |    439.7 |    677.5 |   19.97 |   35.62
+    1.50 |    162.2 |    113.0 |    401.2 |    792.3 |   23.62 |   26.76
+    1.75 |    233.8 |    108.1 |    449.8 |    831.9 |   17.14 |   22.12
+    2.00 |    175.8 |    102.2 |    447.4 |    793.6 |   18.06 |   17.90
+    2.25 |    149.7 |    103.7 |    401.6 |    697.2 |   12.11 |   16.03
+    2.50 |    100.4 |    107.6 |    379.5 |    693.0 |   10.79 |   14.79
+    2.75 |     95.6 |    117.0 |    392.5 |    709.7 |   12.84 |   19.98
+    3.00 |    113.7 |    113.9 |    410.3 |    708.0 |    8.33 |   17.46
+    3.25 |    162.9 |    107.9 |    434.4 |    725.2 |   12.16 |   10.66
+    3.50 |    116.5 |    102.7 |    409.1 |    682.7 |   11.19 |    9.59
+    3.75 |    108.0 |    103.1 |    405.1 |    694.0 |    7.18 |    8.85
+    4.00 |    123.7 |    105.5 |    393.4 |    690.9 |    7.29 |    7.01
+    4.25 |    129.7 |    103.5 |    402.7 |    683.6 |    7.15 |    7.06
+    4.50 |    128.1 |    100.6 |    420.0 |    684.2 |    6.71 |    8.41
+    4.75 |    103.7 |    100.4 |    400.1 |    649.7 |    4.92 |    6.89
+    5.00 |    118.9 |    103.1 |    398.4 |    659.9 |    5.32 |    4.25
+    5.25 |    118.2 |    104.9 |    392.6 |    669.7 |    3.98 |    3.64
+    5.50 |    120.3 |    104.8 |    403.7 |    664.9 |    2.92 |    3.13
+    5.75 |    125.4 |    103.1 |    390.8 |    641.5 |    3.35 |    3.38
+    6.00 |    118.2 |    103.3 |    404.9 |    650.4 |    2.77 |    3.36
+    6.25 |    110.5 |    104.8 |    381.8 |    645.8 |    2.78 |    2.49
+    6.50 |    117.2 |    105.4 |    385.4 |    666.5 |    2.09 |    2.30
+    6.75 |    122.0 |    104.7 |    401.3 |    666.1 |    2.11 |    1.79
+    7.00 |    118.2 |    103.9 |    393.7 |    652.2 |    2.00 |    2.29
+    7.25 |    119.6 |    104.7 |    392.7 |    656.8 |    1.88 |    1.75
+    7.50 |    113.6 |    105.1 |    392.8 |    666.2 |    1.90 |    1.56
+    7.75 |    118.1 |    105.0 |    388.8 |    660.7 |    1.31 |    1.71
+    8.00 |    117.2 |    104.7 |    387.9 |    660.3 |    1.29 |    1.12
+    8.25 |    119.4 |    103.9 |    388.3 |    657.2 |    1.36 |    1.12
+    8.50 |    119.9 |    104.4 |    392.1 |    658.8 |    1.02 |    0.85
+    8.75 |    114.6 |    104.6 |    391.4 |    653.6 |    0.89 |    0.83
+    9.00 |    117.6 |    104.6 |    389.7 |    656.6 |    0.94 |    0.96
+    9.25 |    118.1 |    104.3 |    381.6 |    653.4 |    0.75 |    0.71
+    9.50 |    118.4 |    104.0 |    391.8 |    652.6 |    0.70 |    0.76
+    9.75 |    118.0 |    104.5 |    388.4 |    656.9 |    0.76 |    0.00
+change per 10 cycles stays below 10.0 %: after 3.50 ms
+change per 10 cycles stays below  5.0 %: after 5.00 ms
+change per 10 cycles stays below  2.0 %: after 7.00 ms
+change per 10 cycles stays below  1.0 %: after 8.50 ms
+
+40 kHz amplitude of the whole water volume (lock-in, 10 cycles):
+  window end [ms] | max amplitude [kPa] at (x, y, z) mm | field change vs last window [%]
+      3.00 |    666.6 at (8, 0, 14) |  18.86
+      5.00 |    619.7 at (8, 0, 16) |   6.58
+      7.50 |    638.5 at (8, 0, 16) |   2.06
+      9.75 |    637.2 at (8, 0, 16) |   0.80
+     10.00 |    638.2 at (8, 0, 16) |   0.00
+Steady (last window) max 40 kHz amplitude 638.2 kPa vs whole-run max |p| 831.9 kPa (ratio 0.77)
+
+===== NONLINEAR vs LINEAR (settle3D_nolayers_T10ms_nonlin vs settle3D_nolayers_T10ms) =====
+whole-run max |p| in water: linear 835.5 kPa, nonlinear 831.9 kPa, change -0.43 %
+steady max |p| (block max, mean of the last 2 ms): linear 656.0, nonlinear 656.2 kPa, change +0.02 %
+focus 40 kHz, last block: linear 118.0, nonlinear 118.0 kPa (-0.01 %); sensor field difference 0.00 %
+
+whole water, lock-in windows of 10 cycles:
+window end [ms] | max 40 kHz lin / nonlin [kPa] (change) | 40 kHz field diff [%] | max 80 kHz [kPa] at (x,y,z) mm | = % of max 40 kHz | 80 kHz at the 40 kHz max [%]
+    3.00 |   666.7 /   666.6 (-0.00 %) |   0.01 |    6.23 at (3, 0, 19) |  0.93 % |  0.14 %
+    5.00 |   619.7 /   619.7 (-0.00 %) |   0.00 |    4.41 at (-4, 0, -70) |  0.71 % |  0.09 %
+    7.50 |   638.5 /   638.5 (-0.00 %) |   0.00 |    5.26 at (16, 0, -81) |  0.82 % |  0.24 %
+    9.75 |   637.1 /   637.2 (+0.00 %) |   0.00 |    4.56 at (-15, 0, -25) |  0.72 % |  0.13 %
+   10.00 |   638.2 /   638.2 (-0.00 %) |   0.00 |    4.14 at (3, 0, -35) |  0.65 % |  0.23 %
+
+harmonics at the sensors, % of the local 40 kHz amplitude, per block:
+block end [ms] | 80 kHz focus | 80 kHz max over sensors [kPa] | 120 kHz max [kPa]
+    1.00 |   6.26 % |     5.98 |   2.948
+    2.00 |   2.73 % |     4.80 |   1.487
+    3.00 |   4.57 % |     5.19 |   0.832
+    4.00 |   2.55 % |     4.85 |   0.753
+    5.00 |   2.99 % |     3.56 |   0.454
+    6.00 |   3.37 % |     4.36 |   0.518
+    7.00 |   0.66 % |     3.84 |   0.410
+    8.00 |   2.09 % |     4.64 |   0.414
+    9.00 |   1.42 % |     2.72 |   0.702
+    9.75 |   1.53 % |     2.60 |   0.655
+SETTLE 3D settle3D_nolayers_T10ms_nonlin FINISHED OK 25-Dec-2026 08:08:14

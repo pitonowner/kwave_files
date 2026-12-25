@@ -1,0 +1,38 @@
+SOLVER = elastic, linear, T_END = 3.000 ms, RUN_MODE = onerun, tag nl3D_elastic_linear_T3ms_
+Input factor AMP = 0.02734 (results scaled with calScale)
+Grid 464 x 464 x 296, dt 26.046 ns, 115182 steps; source 31380 voxels; sensors 8820 (axis lines 4374)
+Running k-Wave elastic simulation...
+  start time: 18-Dec-2026 05:35:19
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic3D_nonlin (line 476)
+In case2_nonlin_3D (line 136)
+In chain_nl>one (line 42)
+In chain_nl (line 26)] 
+  dt: 26.0462ns, t_end: 3ms, time steps: 115182
+  input grid size: 464 by 464 by 296 grid points (464 by 464 by 296mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 504 by 504 by 336 grid points
+  casting variables to gpuArray type...
+  precomputation completed in 11.8062s
+  starting time loop...
+  estimated simulation time 11hours 5min 35.3824s...
+  GPU memory used: 46.2193 GB (of 95.5923 GB)
+  simulation completed in 10hours 46min 25.8396s
+  total computation time 10hours 46min 37.8299s
+Simulation time: 646.4 min (0.337 s per step)
+First-burst face velocity 0.11112 m/s = 1.0091 x target (calScale 0.99094) -> linear run: results scaled
+  velocity / v0 per transducer, wall: [0.909 0.964 1.04 1.07 1.07 1.02 0.882 1.03] | water 5 mm inside: [0.773 0.814 0.755 0.672 0.67 0.774 0.842 0.795] | mirrored mismatch in water 3.3 %
+Max |p| in water 835.52 kPa at (8.0, 0.0, 15.1) mm; highest / lowest +809.74 / -835.52 kPa
+Harmonics 40/80/120 kHz, last 10 cycles [kPa]: focus [113.7 0.7138 0.6864] | point nearest the max (8.0, 0.0, 15.1) mm [665.9 1.414 0.7462]
+Steady state: field change vs 10 cycles earlier at the end 20.1 %; focus amplitude last 10 cycles 116.0 kPa
+Check: highest |p| in water from the per-step record 835.52 kPa (map 835.52 kPa)
+Saved D:\kwavefolder_dmitriibe\final figs nov\code\nl3D_elastic_linear_T3ms_results_onerun.mat
+RUN FINISHED OK
+### nl3D_elastic_linear_T3ms finished OK

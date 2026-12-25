@@ -1,0 +1,111 @@
+Comparison of linear and nonlinear water, vessel without rubber/foam, 3 ms (18-Dec-2026 05:36:09)
+
+==== 2D elastic ====
+  linear    max|p|  1320.46 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.00082
+  nonlinear max|p|  1330.60 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02736, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.768 %
+  map nonlinear - linear in water: rms 0.440 % of the rms linear map, largest 12.40 kPa
+  focus: linear 40 kHz 434.2 kPa; created by the nonlinearity at 40/80/120 kHz: [0.29 13.49 0.15] kPa = [0.1 3.1 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 635.3 kPa; created at 40/80/120 kHz: [0.28 3.88 0.04] kPa = [0 0.6 0] %
+  axis lines: largest 80 kHz created 13.49 kPa (3.11 % of the local 40 kHz), largest 120 kHz created 0.15 kPa (0.03 %)
+
+==== 2D fluid ====
+  linear    max|p|  1397.01 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.06049
+  nonlinear max|p|  1407.92 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02899, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.781 %
+  map nonlinear - linear in water: rms 0.428 % of the rms linear map, largest 13.36 kPa
+  focus: linear 40 kHz 394.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.31 10.39 0.12] kPa = [0.1 2.6 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 652.0 kPa; created at 40/80/120 kHz: [0.26 3.38 0.08] kPa = [0 0.5 0] %
+  axis lines: largest 80 kHz created 10.39 kPa (2.63 % of the local 40 kHz), largest 120 kHz created 0.12 kPa (0.03 %)
+
+3D elastic: results missing, skipped
+3D fluid: results missing, skipped
+         case         maxp_lin_kPa    maxp_nl_kPa    change_pct    map_rms_diff_pct    focus_80k_pct    focus_120k_pct    nearmax_80k_pct    nearmax_120k_pct
+    ______________    ____________    ___________    __________    ________________    _____________    ______________    _______________    ________________
+
+    {'2D elastic'}       1320.5         1330.6        0.76799           0.4398            3.1073           0.034484           0.61018           0.0057225    
+    {'2D fluid'  }         1397         1407.9        0.78066          0.42757            2.6335            0.03111           0.51912            0.012114    
+
+Comparison of linear and nonlinear water, vessel without rubber/foam, 3 ms (19-Dec-2026 03:34:16)
+
+==== 2D elastic ====
+  linear    max|p|  1320.46 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.00082
+  nonlinear max|p|  1330.60 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02736, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.768 %
+  map nonlinear - linear in water: rms 0.440 % of the rms linear map, largest 12.40 kPa
+  focus: linear 40 kHz 434.2 kPa; created by the nonlinearity at 40/80/120 kHz: [0.29 13.49 0.15] kPa = [0.1 3.1 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 635.3 kPa; created at 40/80/120 kHz: [0.28 3.88 0.04] kPa = [0 0.6 0] %
+  axis lines: largest 80 kHz created 13.49 kPa (3.11 % of the local 40 kHz), largest 120 kHz created 0.15 kPa (0.03 %)
+
+==== 2D fluid ====
+  linear    max|p|  1397.01 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.06049
+  nonlinear max|p|  1407.92 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02899, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.781 %
+  map nonlinear - linear in water: rms 0.428 % of the rms linear map, largest 13.36 kPa
+  focus: linear 40 kHz 394.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.31 10.39 0.12] kPa = [0.1 2.6 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 652.0 kPa; created at 40/80/120 kHz: [0.26 3.38 0.08] kPa = [0 0.5 0] %
+  axis lines: largest 80 kHz created 10.39 kPa (2.63 % of the local 40 kHz), largest 120 kHz created 0.12 kPa (0.03 %)
+
+==== 3D elastic ====
+  linear    max|p|   835.52 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 0.99094
+  nonlinear max|p|   831.90 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02709, calScale 1.00000
+  change of max|p| by the nonlinearity: -0.433 %
+  map nonlinear - linear in water: rms 0.231 % of the rms linear map, largest 4.49 kPa
+  focus: linear 40 kHz 113.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.02 4.57 0.04] kPa = [0 4 0] % of 40 kHz
+  near the max [8 0 15.1] mm: linear 40 kHz 665.9 kPa; created at 40/80/120 kHz: [0.01 2.03 0.03] kPa = [0 0.3 0] %
+  axis lines: largest 80 kHz created 5.21 kPa (1.00 % of the local 40 kHz), largest 120 kHz created 0.08 kPa (0.02 %)
+
+3D fluid: results missing, skipped
+         case         maxp_lin_kPa    maxp_nl_kPa    change_pct    map_rms_diff_pct    focus_80k_pct    focus_120k_pct    nearmax_80k_pct    nearmax_120k_pct
+    ______________    ____________    ___________    __________    ________________    _____________    ______________    _______________    ________________
+
+    {'2D elastic'}       1320.5         1330.6         0.76799          0.4398            3.1073           0.034484           0.61018           0.0057225    
+    {'2D fluid'  }         1397         1407.9         0.78066         0.42757            2.6335            0.03111           0.51912            0.012114    
+    {'3D elastic'}       835.52          831.9        -0.43285         0.23097            4.0188           0.037699            0.3046             0.00418    
+
+Comparison of linear and nonlinear water, vessel without rubber/foam, 3 ms (19-Dec-2026 15:13:11)
+
+==== 2D elastic ====
+  linear    max|p|  1320.46 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.00082
+  nonlinear max|p|  1330.60 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02736, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.768 %
+  map nonlinear - linear in water: rms 0.440 % of the rms linear map, largest 12.40 kPa
+  focus: linear 40 kHz 434.2 kPa; created by the nonlinearity at 40/80/120 kHz: [0.29 13.49 0.15] kPa = [0.1 3.1 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 635.3 kPa; created at 40/80/120 kHz: [0.28 3.88 0.04] kPa = [0 0.6 0] %
+  axis lines: largest 80 kHz created 13.49 kPa (3.11 % of the local 40 kHz), largest 120 kHz created 0.15 kPa (0.03 %)
+
+==== 2D fluid ====
+  linear    max|p|  1397.01 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.06049
+  nonlinear max|p|  1407.92 kPa at [5 0] mm | face velocity 1.0000 x v0 | AMP 0.02899, calScale 1.00000
+  change of max|p| by the nonlinearity: +0.781 %
+  map nonlinear - linear in water: rms 0.428 % of the rms linear map, largest 13.36 kPa
+  focus: linear 40 kHz 394.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.31 10.39 0.12] kPa = [0.1 2.6 0] % of 40 kHz
+  near the max [5 0] mm: linear 40 kHz 652.0 kPa; created at 40/80/120 kHz: [0.26 3.38 0.08] kPa = [0 0.5 0] %
+  axis lines: largest 80 kHz created 10.39 kPa (2.63 % of the local 40 kHz), largest 120 kHz created 0.12 kPa (0.03 %)
+
+==== 3D elastic ====
+  linear    max|p|   835.52 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 0.99094
+  nonlinear max|p|   831.90 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02709, calScale 1.00000
+  change of max|p| by the nonlinearity: -0.433 %
+  map nonlinear - linear in water: rms 0.231 % of the rms linear map, largest 4.49 kPa
+  focus: linear 40 kHz 113.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.02 4.57 0.04] kPa = [0 4 0] % of 40 kHz
+  near the max [8 0 15.1] mm: linear 40 kHz 665.9 kPa; created at 40/80/120 kHz: [0.01 2.03 0.03] kPa = [0 0.3 0] %
+  axis lines: largest 80 kHz created 5.21 kPa (1.00 % of the local 40 kHz), largest 120 kHz created 0.08 kPa (0.02 %)
+
+==== 3D fluid ====
+  linear    max|p|   903.80 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02734, calScale 1.02325
+  nonlinear max|p|   899.61 kPa at [8 0 15.1] mm | face velocity 1.0000 x v0 | AMP 0.02798, calScale 1.00000
+  change of max|p| by the nonlinearity: -0.463 %
+  map nonlinear - linear in water: rms 0.225 % of the rms linear map, largest 4.90 kPa
+  focus: linear 40 kHz 150.7 kPa; created by the nonlinearity at 40/80/120 kHz: [0.02 4.73 0.04] kPa = [0 3.1 0] % of 40 kHz
+  near the max [8 0 15.1] mm: linear 40 kHz 740.5 kPa; created at 40/80/120 kHz: [0.01 2.56 0.03] kPa = [0 0.3 0] %
+  axis lines: largest 80 kHz created 5.33 kPa (4.90 % of the local 40 kHz), largest 120 kHz created 0.08 kPa (0.02 %)
+
+         case         maxp_lin_kPa    maxp_nl_kPa    change_pct    map_rms_diff_pct    focus_80k_pct    focus_120k_pct    nearmax_80k_pct    nearmax_120k_pct
+    ______________    ____________    ___________    __________    ________________    _____________    ______________    _______________    ________________
+
+    {'2D elastic'}       1320.5         1330.6         0.76799          0.4398            3.1073           0.034484           0.61018           0.0057225    
+    {'2D fluid'  }         1397         1407.9         0.78066         0.42757            2.6335            0.03111           0.51912            0.012114    
+    {'3D elastic'}       835.52          831.9        -0.43285         0.23097            4.0188           0.037699            0.3046             0.00418    
+    {'3D fluid'  }        903.8         899.61        -0.46336         0.22468            3.1384           0.028261           0.34598           0.0042052    
+
