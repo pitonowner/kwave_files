@@ -1,0 +1,45 @@
+settle_2D: nolayers, T_END = 1.0 ms, nonlinear water 1, input x100, started 27-Dec-2026 17:06:15
+rubber cells 0, foam cells 0
+AMP (one factor for all) 0.027339; 38394 steps, dt 26.046 ns
+sensor points 2413 (focus included: 1)
+Running k-Wave elastic simulation...
+  start time: 27-Dec-2026 17:06:16
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 403)
+In settle_2D (line 96)
+In chain_scale_2D>@()settle_2D(true,1e-3,true,100) (line 6)
+In chain_scale_2D (line 13)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 999.9913us, time steps: 38394
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 159033 nonlinear nodes
+  precomputation completed in 4.9789s
+  starting time loop...
+  estimated simulation time 11min 28.7246s...
+  GPU memory used: 2.3111 GB (of 95.5923 GB)
+  simulation completed in 3min 49.037s
+  total computation time 3min 54.0349s
+simulation time 3.8 min
+max|p| in water over the whole run 507651.0 kPa at (4, 0) mm
+
+block end [ms] | focus 40 kHz [kPa] | rms 40 kHz over points [kPa] | max|p| in block [kPa] | change vs previous block [%] | vs end [%]
+     0.25 |  20274.9 |   8721.4 | 261880.9 |     NaN |   72.67
+     0.50 |  51791.1 |  19775.3 | 507651.0 |   63.11 |   37.64
+     0.75 |  56693.5 |  21964.5 | 505936.6 |   37.64 |    0.00
+change per 10 cycles stays below 10.0 %: NOT reached
+change per 10 cycles stays below  5.0 %: NOT reached
+change per 10 cycles stays below  2.0 %: NOT reached
+change per 10 cycles stays below  1.0 %: NOT reached
+change rate in the second half: falls by 87.4 % per ms (time constant 0.48 ms)
+highest |p| in the water (per step): 507651.0 kPa at t = 0.4795 ms (map value 507651.0 kPa)
+SETTLE 2D nolayers_T1ms_nonlin_x100 FINISHED OK 27-Dec-2026 17:10:35

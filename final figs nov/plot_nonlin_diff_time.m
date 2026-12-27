@@ -3,6 +3,8 @@
 % case2_nonlin_2D.m / case2_nonlin_3D.m (no rubber/foam, same source in both runs).
 % Output: figures_logs\nl_diff_time_T3ms.png (whole run) and _last10cyc.png (zoom)
 code = fileparts(mfilename('fullpath'));  figDir = fullfile(code, 'figures_logs');
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 cases = {'nl2D_elastic_%s_T3ms_dx1_results.mat', '2D elastic'; ...
          'nl3D_elastic_%s_T3ms_results_onerun.mat', '3D elastic'; ...
          'nl2D_fluid_%s_T3ms_dx1_results.mat', '2D fluid'; ...
@@ -10,8 +12,8 @@ cases = {'nl2D_elastic_%s_T3ms_dx1_results.mat', '2D elastic'; ...
 vars = {'pFocus', 'pNear', 'posNear', 't'};  nC = size(cases, 1);  f0 = 40e3;
 D = struct([]);
 for c = 1:nC
-    L = load(fullfile(code, sprintf(cases{c, 1}, 'linear')), vars{:});
-    N = load(fullfile(code, sprintf(cases{c, 1}, 'nonlinear')), vars{:});
+    L = load(fullfile(resDir, sprintf(cases{c, 1}, 'linear')), vars{:});
+    N = load(fullfile(resDir, sprintf(cases{c, 1}, 'nonlinear')), vars{:});
     assert(numel(L.t) == numel(N.t) && isequal(L.posNear, N.posNear), '%s: runs do not match', cases{c, 2});
     D(c).t = L.t(:)*1e3;  D(c).name = cases{c, 2};  D(c).pos = L.posNear*1e3;
     D(c).pl = {L.pFocus(:)/1e3, L.pNear(:)/1e3};  D(c).pn = {N.pFocus(:)/1e3, N.pNear(:)/1e3};

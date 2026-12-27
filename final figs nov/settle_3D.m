@@ -18,6 +18,8 @@ if nargin < 2, LOCK_CYC = 10; end
 if nargin < 3, BLOCK_CYC = 10; end
 if nargin < 4, NONLIN = false; end
 code = fileparts(mfilename('fullpath'));  figDir = fullfile(code, 'figures_logs');
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 linTag = sprintf('settle3D_nolayers_T%gms', T_END*1e3);  tag = linTag;  if NONLIN, tag = [tag '_nonlin']; end
 logF = fullfile(figDir, [tag '_log.txt']);  if isfile(logF), delete(logF); end
 diary(logF);  cleanup = onCleanup(@() diary('off'));
@@ -66,7 +68,7 @@ end
 src = find(source.u_mask);  [ixs, iys, ~] = ind2sub([Nx Ny Nz], src);
 rS = hypot(x_vec(ixs), y_vec(iys));
 v0 = 2*pi*f0*4.3814e-7;
-L = load(fullfile(code, 'nl3D_elastic_linear_T3ms_results_onerun.mat'), 'AMP', 'calScale');
+L = load(fullfile(resDir, 'nl3D_elastic_linear_T3ms_results_onerun.mat'), 'AMP', 'calScale');
 AMP = L.AMP*L.calScale;
 fprintf('Input factor AMP = %.5f x calScale %.5f = %.5f (from the 3 ms linear run; no scaling)\n', L.AMP, L.calScale, AMP);
 source.u_mode = 'additive';
@@ -167,11 +169,11 @@ fprintf('Steady (last window) max 40 kHz amplitude %.1f kPa vs whole-run max |p|
     Amax(end)/1e3, pMax/1e3, Amax(end)/pMax);
 
 %% SAVE + FIGURE
-save(fullfile(code, [tag '_results.mat']), 'T_END', 'AMP', 'tB', 'chg', 'chgEnd', 'Afoc', 'Arms', 'pBlk', 'snapBlk', ...
+save(fullfile(resDir, [tag '_results.mat']), 'T_END', 'AMP', 'tB', 'chg', 'chgEnd', 'Afoc', 'Arms', 'pBlk', 'snapBlk', ...
     'A', 'sIdx', 'tLock', 'Amax', 'posA', 'pMax', 'ixm', 'iym', 'izm', 'snapMax', 't', 'x_vec', 'y_vec', 'z_vec', ...
     'tSim', 'LOCK_CYC', 'BLOCK_CYC', 'NONLIN', 'H', 'focusRow', '-v7.3');
 LAs = cellfun(@single, LA, 'UniformOutput', false);  LA2s = cellfun(@single, LA2, 'UniformOutput', false);
-save(fullfile(code, [tag '_lockin3D.mat']), 'LAs', 'LA2s', 'tLock', 'Pabs', 'water_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
+save(fullfile(resDir, [tag '_lockin3D.mat']), 'LAs', 'LA2s', 'tLock', 'Pabs', 'water_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
 [~, iw] = max(Asteady(:));  [~, ~, izA] = ind2sub([Nx Ny Nz], iw);
 fg = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1500 900]);
 subplot(2, 3, 1);  semilogy(tB*1e3, chg, 'o-', tB*1e3, chgEnd, 's-');  grid on;  xlabel('t [ms]');  ylabel('field change [%]');
@@ -207,10 +209,11 @@ end
 
 function compareLinear3D(code, figDir, linTag, tag, tB, A, H, Afoc, snapMax, pMax, t, focusRow, sIdx, LA, LA2, tLock, ...
     wm, x_vec, y_vec, z_vec, N)
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
 % nonlinear vs linear run (same source, sensors, time steps, lock-in windows)
-L = load(fullfile(code, [linTag '_results.mat']), 'A', 'Afoc', 'snapMax', 'pMax', 'sIdx', 'tLock');
+L = load(fullfile(resDir, [linTag '_results.mat']), 'A', 'Afoc', 'snapMax', 'pMax', 'sIdx', 'tLock');
 assert(isequal(L.sIdx, sIdx) && numel(L.snapMax) == numel(snapMax), 'linear run has other sensors / time steps');
-LL = load(fullfile(code, [linTag '_lockin3D.mat']), 'LAs');
+LL = load(fullfile(resDir, [linTag '_lockin3D.mat']), 'LAs');
 rmsv = @(v) sqrt(mean(abs(v).^2));  nB = numel(tB);  Tb = tB(1);   % tB = (1:nB)*Tb
 blkMax = @(s) arrayfun(@(k) max(s(t >= tB(k) - Tb & t < tB(k))), 1:nB);
 bL = blkMax(L.snapMax);  bN = blkMax(snapMax);  last2 = tB > tB(end) - 2e-3;

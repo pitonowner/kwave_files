@@ -1,0 +1,32 @@
+settle_2D: nolayers, T_END = 10.0 ms, nonlinear water 1, input x100, started 27-Dec-2026 17:46:41
+rubber cells 0, foam cells 0
+AMP (one factor for all) 0.027339; 383934 steps, dt 26.046 ns
+sensor points 2413 (focus included: 1)
+Running k-Wave elastic simulation...
+  start time: 27-Dec-2026 17:46:42
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 403)
+In settle_2D (line 96)
+In chain_scale_2D>@()settle_2D(true,10e-3,true,100) (line 8)
+In chain_scale_2D (line 13)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 10ms, time steps: 383934
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 159033 nonlinear nodes
+  precomputation completed in 19.1196s
+  starting time loop...
+  estimated simulation time 1hours 0min 7.8124s...
+  GPU memory used: 7.8521 GB (of 95.5923 GB)
+  simulation completed in 35min 14.3029s
+  total computation time 35min 33.4383s
+simulation time 35.3 min

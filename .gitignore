@@ -9,3 +9,11 @@ final figs nov/rubfoam3D*_focus_*.mat
 final figs nov/*Pfields3D*.mat
 final figs nov/case2_3D_results.mat
 to_delete_2026-12-16/
+# same rules for results_mat (since 27 Dec 2026)
+final figs nov/results_mat/rubfoam_v2full_focus_*.mat
+final figs nov/results_mat/rubfoam_v3air*_focus_*.mat
+final figs nov/results_mat/*Pabs3D*.mat
+final figs nov/results_mat/rubfoam3D*_focus_*.mat
+final figs nov/results_mat/*Pfields3D*.mat
+final figs nov/results_mat/case2_3D_results.mat
+final figs nov/results_mat/*lockin3D*.mat

@@ -1,0 +1,81 @@
+settle_2D: nolayers, T_END = 10.0 ms, nonlinear water 1, input x10, started 27-Dec-2026 17:10:35
+rubber cells 0, foam cells 0
+AMP (one factor for all) 0.027339; 383934 steps, dt 26.046 ns
+sensor points 2413 (focus included: 1)
+Running k-Wave elastic simulation...
+  start time: 27-Dec-2026 17:10:36
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 403)
+In settle_2D (line 96)
+In chain_scale_2D>@()settle_2D(true,10e-3,true,10) (line 7)
+In chain_scale_2D (line 13)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 10ms, time steps: 383934
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 171.5kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 159033 nonlinear nodes
+  precomputation completed in 20.1978s
+  starting time loop...
+  estimated simulation time 1hours 4min 49.0518s...
+  GPU memory used: 7.8521 GB (of 95.5923 GB)
+  simulation completed in 35min 2.5263s
+  total computation time 35min 22.7442s
+simulation time 35.1 min
+max|p| in water over the whole run 14269.4 kPa at (4, 0) mm
+
+block end [ms] | focus 40 kHz [kPa] | rms 40 kHz over points [kPa] | max|p| in block [kPa] | change vs previous block [%] | vs end [%]
+     0.25 |   2512.5 |    970.5 |   6705.0 |     NaN |   77.32
+     0.50 |   6569.3 |   2330.5 |  14269.4 |   65.23 |   79.19
+     0.75 |   9452.6 |   3018.5 |  13258.9 |   55.41 |   78.40
+     1.00 |   7963.2 |   2388.7 |  13172.5 |   69.52 |   67.45
+     1.25 |   5066.5 |   1745.8 |   9648.0 |   70.40 |   56.39
+     1.50 |   3166.8 |   1744.8 |   8505.8 |   56.75 |   50.56
+     1.75 |   3924.5 |   1981.4 |   9904.4 |   47.17 |   50.05
+     2.00 |   6656.1 |   2087.8 |   9436.9 |   48.63 |   49.44
+     2.25 |   7461.3 |   2021.6 |   9598.4 |   54.69 |   44.66
+     2.50 |   6157.4 |   2093.3 |   9560.0 |   41.80 |   36.46
+     2.75 |   4997.8 |   2088.2 |   9019.0 |   30.96 |   31.24
+     3.00 |   4277.6 |   1872.9 |   7405.8 |   29.61 |   27.83
+     3.25 |   4757.7 |   1675.1 |   6509.9 |   33.94 |   26.95
+     3.50 |   6200.3 |   1901.6 |   7988.9 |   32.43 |   25.23
+     3.75 |   5847.9 |   2037.1 |   9389.4 |   26.55 |   21.25
+     4.00 |   5437.2 |   1917.2 |   9007.7 |   21.03 |   16.47
+     4.25 |   5071.7 |   1744.7 |   7381.8 |   18.46 |   13.80
+     4.50 |   5038.4 |   1732.7 |   8114.4 |   17.83 |   14.25
+     4.75 |   5580.2 |   1955.0 |   7947.2 |   17.09 |   15.59
+     5.00 |   5747.8 |   2008.3 |   8507.1 |   16.82 |   14.17
+     5.25 |   5410.7 |   1840.5 |   8341.0 |   15.04 |   10.19
+     5.50 |   5210.9 |   1760.7 |   7506.9 |   11.67 |    8.32
+     5.75 |   5167.5 |   1809.3 |   8117.5 |   10.36 |    8.88
+     6.00 |   5221.7 |   1880.5 |   7672.6 |    9.88 |    9.76
+     6.25 |   5730.2 |   1899.4 |   8033.7 |   11.32 |    8.80
+     6.50 |   5568.3 |   1856.3 |   7884.8 |    9.90 |    6.93
+     6.75 |   5417.2 |   1856.9 |   7580.6 |    7.21 |    6.29
+     7.00 |   5235.8 |   1873.5 |   7916.8 |    5.90 |    6.62
+     7.25 |   5190.1 |   1853.5 |   7785.2 |    5.98 |    6.32
+     7.50 |   5444.2 |   1816.4 |   7693.4 |    7.56 |    5.02
+     7.75 |   5520.0 |   1840.6 |   7854.4 |    6.14 |    4.03
+     8.00 |   5427.8 |   1870.4 |   7888.9 |    4.61 |    4.29
+     8.25 |   5476.8 |   1880.3 |   8090.0 |    3.67 |    4.19
+     8.50 |   5333.0 |   1846.1 |   7922.0 |    3.90 |    3.31
+     8.75 |   5317.9 |   1825.9 |   7788.7 |    4.27 |    3.28
+     9.00 |   5455.4 |   1868.3 |   8045.6 |    3.83 |    3.82
+     9.25 |   5389.6 |   1867.3 |   8037.6 |    3.13 |    3.49
+     9.50 |   5449.3 |   1854.1 |   7928.1 |    2.49 |    2.12
+     9.75 |   5386.3 |   1835.9 |   7867.8 |    2.12 |    0.00
+change per 10 cycles stays below 10.0 %: after 6.25 ms
+change per 10 cycles stays below  5.0 %: after 7.75 ms
+change per 10 cycles stays below  2.0 %: NOT reached
+change per 10 cycles stays below  1.0 %: NOT reached
+change rate in the second half: falls by 32.4 % per ms (time constant 2.55 ms)
+highest |p| in the water (per step): 14269.4 kPa at t = 0.4820 ms (map value 14269.4 kPa)
+SETTLE 2D nolayers_T10ms_nonlin_x10 FINISHED OK 27-Dec-2026 17:46:41

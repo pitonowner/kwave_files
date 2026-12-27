@@ -1,0 +1,7 @@
+27-Dec-2026 17:06:15  start check x100 1 ms
+27-Dec-2026 17:10:35  done check x100 1 ms
+27-Dec-2026 17:10:35  start x10 10 ms
+27-Dec-2026 17:46:41  done x10 10 ms
+27-Dec-2026 17:46:41  start x100 10 ms
+27-Dec-2026 18:22:17  FAILED x100 10 ms: Simulation unstable.
+27-Dec-2026 18:22:17  chain finished

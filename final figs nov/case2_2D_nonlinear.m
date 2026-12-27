@@ -28,6 +28,8 @@ if ~exist('SOLVER', 'var'),   SOLVER = 'elastic'; end
 if ~exist('NONLIN', 'var'),   NONLIN = true; end
 if ~exist('RUN_MODE', 'var'), RUN_MODE = 'onerun'; end
 scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 figDir = fullfile(scriptDir, 'figures_logs');
 if strcmp(RUN_MODE, 'compare'), compareRuns(scriptDir, figDir); return, end
 isFluid = strcmp(SOLVER, 'fluid');
@@ -98,13 +100,13 @@ for n = 1:numOfEl
     source.u_mask = source.u_mask | (steel_mask & R >= Rout - 1e-3 & abs(Rout*dTheta) <= trDiam/2);
 end
 v0 = 2*pi*f0*4.3814e-7;                      % target face velocity, 0.1101 m/s
-fluidCal = fullfile(scriptDir, 'nonlin2D_fluid_calibration.mat');
+fluidCal = fullfile(resDir, 'nonlin2D_fluid_calibration.mat');
 if strcmp(RUN_MODE, 'calibrate')
     AMP = 1;
 elseif isFluid
     C = load(fluidCal);  AMP = C.calFB;
 else
-    C = load(fullfile(scriptDir, 'rubfoam_v3air_rho12_calibration.mat'));  AMP = C.calFB;
+    C = load(fullfile(resDir, 'rubfoam_v3air_rho12_calibration.mat'));  AMP = C.calFB;
 end
 src = find(source.u_mask);
 nxS = -X(src)./R(src);  nyS = -Y(src)./R(src);
@@ -169,7 +171,7 @@ fprintf('Highest / lowest pressure in water: %+.2f / %+.2f kPa\n', ...
 % note: includes the effect of the changing echo amplitude, see compareRuns
 fprintf('Harmonics 1-5, last 10 cycles [kPa]: focus %s | (-11.0, 0.5) mm %s\n', ...
     mat2str(H(:, 1)'/1e3, 4), mat2str(H(:, 2)'/1e3, 4));
-outFile = fullfile(scriptDir, sprintf('nonlin2D_%s_%s.mat', SOLVER, linStr{NONLIN + 1}));
+outFile = fullfile(resDir, sprintf('nonlin2D_%s_%s.mat', SOLVER, linStr{NONLIN + 1}));
 p_pts = single(p_pts);  PmaxAll = single(PmaxAll);  PminAll = single(PminAll);
 save(outFile, 'p_pts', 't', 'PmaxAll', 'PminAll', 'pMax', 'ixm', 'iym', 'H', 'Afb', 'v0', 'AMP', ...
     'BonA_water', 'SOLVER', 'NONLIN', 'x_vec', 'y_vec', 'waterOnly_mask', '-v7.3');
@@ -185,10 +187,11 @@ H = hypot(C(2:2:end, :), C(3:2:end, :));
 end
 
 function compareRuns(scriptDir, figDir)
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
 sv = {'fluid', 'elastic'};  ln = {'linear', 'nonlinear'};
 ttl = {'Option A: fluid solver (steel as fluid)', 'Option B: elastic solver (patched)'};
 for s = 2:-1:1
-    for k = 2:-1:1, D(s, k) = load(fullfile(scriptDir, sprintf('nonlin2D_%s_%s.mat', sv{s}, ln{k}))); end
+    for k = 2:-1:1, D(s, k) = load(fullfile(resDir, sprintf('nonlin2D_%s_%s.mat', sv{s}, ln{k}))); end
 end
 for s = 1:2
     for k = 1:2

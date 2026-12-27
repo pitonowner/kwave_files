@@ -1,0 +1,33 @@
+settle_2D: rubfoam, T_END = 10.0 ms, nonlinear water 1, input x100, water absorption 1, started 27-Dec-2026 20:09:37
+rubber cells 3047, foam cells 9439
+water absorption 0.0022 dB/(MHz^2 cm)
+AMP (one factor for all) 0.027339; 383934 steps, dt 26.046 ns
+sensor points 2281 (focus included: 1)
+Running k-Wave elastic simulation...
+  start time: 27-Dec-2026 20:09:38
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 403)
+In settle_2D (line 102)
+In chain_rubfoam_wabs>@()settle_2D(false,10e-3,true,100,true) (line 9)
+In chain_rubfoam_wabs (line 14)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 10ms, time steps: 383934
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 146547 nonlinear nodes
+  precomputation completed in 22.3521s
+  starting time loop...
+  estimated simulation time 53min 0.80872s...
+  GPU memory used: 7.106 GB (of 95.5923 GB)
+  simulation completed in 38min 47.2937s
+  total computation time 39min 9.6713s
+simulation time 38.8 min

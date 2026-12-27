@@ -1,0 +1,11 @@
+27-Dec-2026 18:22:51  start linear x1 10 ms
+27-Dec-2026 18:57:29  done linear x1 10 ms
+27-Dec-2026 18:57:29  start nonlinear x1 10 ms
+27-Dec-2026 19:32:29  done nonlinear x1 10 ms
+27-Dec-2026 19:32:29  start nonlinear x10 10 ms
+27-Dec-2026 20:09:37  done nonlinear x10 10 ms
+27-Dec-2026 20:09:37  start nonlinear x100 10 ms
+27-Dec-2026 20:48:49  FAILED nonlinear x100 10 ms: Simulation unstable.
+27-Dec-2026 20:48:49  start figures
+27-Dec-2026 20:49:10  done figures
+27-Dec-2026 20:49:10  chain finished

@@ -1,4 +1,4 @@
-function settle_2D(NOLAYERS, T_END, NONLIN)
+function settle_2D(NOLAYERS, T_END, NONLIN, SCALE, WABS)
 % How long until the 2D vessel reaches steady state? Geometry and source as in
 % source_test_2D.m ('full' wall source, 1 mm grid, air outside, ONE input factor per
 % transducer from source_test_2D_full_dx1.mat). Linear, elastic (pstdElastic2D).
@@ -11,17 +11,30 @@ function settle_2D(NOLAYERS, T_END, NONLIN)
 % NONLIN = true: nonlinear water (B/A = 4.96 in the water only, pstdElastic2D_nonlin),
 %   same source and sensors; tag gets '_nonlin'. Adds 80 / 120 kHz per block and a
 %   comparison with the linear run of the same case (settle_2D_<tag>.mat must exist).
+% SCALE (27 Dec): input amplitude factor (default 1); tag gets '_x<SCALE>'. With SCALE ~= 1
+%   the comparison with the linear run is skipped (a linear run scales exactly: compare
+%   with SCALE x the 1x linear run, see plot_nonlin_scale_2D.m); the time-trace points are
+%   taken from the 1x linear 20 ms run of the same case if it exists.
 if nargin < 1, NOLAYERS = false; end
 if nargin < 2, T_END = 20e-3; end
 if nargin < 3, NONLIN = false; end
+if nargin < 4, SCALE = 1; end
+if nargin < 5, WABS = false; end   % true: water absorption 0.0022 dB/(MHz^2 cm) (real water), tag gets '_wabs'
 code = fileparts(mfilename('fullpath'));
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 tags = {'rubfoam', 'nolayers'};  tag = sprintf('%s_T%gms', tags{NOLAYERS + 1}, T_END*1e3);
+if WABS, tag = [tag '_wabs']; end
 linTag = tag;  if NONLIN, tag = [tag '_nonlin']; end
+if SCALE ~= 1   % linear reference: same length if it exists, else the 1x 20 ms run
+    tag = sprintf('%s_x%g', tag, SCALE);
+    if ~isfile(fullfile(resDir, ['settle_2D_' linTag '.mat'])), linTag = sprintf('%s_T20ms', tags{NOLAYERS + 1}); end
+end
 logF = fullfile(code, 'figures_logs', ['settle_2D_' tag '_log.txt']);
 if isfile(logF), delete(logF); end
 diary(logF);  cleanup = onCleanup(@() diary('off'));
-fprintf('settle_2D: %s, T_END = %.1f ms, nonlinear water %d, started %s\n', tags{NOLAYERS + 1}, T_END*1e3, ...
-    NONLIN, char(datetime('now')));
+fprintf('settle_2D: %s, T_END = %.1f ms, nonlinear water %d, input x%g, water absorption %d, started %s\n', tags{NOLAYERS + 1}, T_END*1e3, ...
+    NONLIN, SCALE, WABS, char(datetime('now')));
 
 %% GRID, MATERIALS (as source_test_2D.m)
 dx = 1e-3;  Nx = round(0.52/dx);  while max(factor(Nx + 40)) > 7, Nx = Nx + 1; end
@@ -54,11 +67,12 @@ medium.sound_speed_compression(foam_mask) = c_foam;  medium.density(foam_mask) =
 medium.alpha_coeff_compression(foam_mask) = alpha_foam;
 wat = water_mask & ~rub_mask & ~foam_mask;
 fprintf('rubber cells %d, foam cells %d\n', nnz(rub_mask), nnz(foam_mask));
+if WABS, medium.alpha_coeff_compression(wat) = 0.0022;  fprintf('water absorption 0.0022 dB/(MHz^2 cm)\n'); end
 if NONLIN, medium.BonA = nan(Nx, Ny);  medium.BonA(wat) = 4.96; end   % NaN = linear node
 
 %% TIME, SOURCE (full wall, one input factor per transducer from the 2D source test)
 kgrid.makeTime(5759, 0.15, T_END);  t = kgrid.t_array;  Nt = numel(t);
-S = load(fullfile(code, 'source_test_2D_full_dx1.mat'), 'shared');  AMP = S.shared.AMP(:);
+S = load(fullfile(resDir, 'source_test_2D_full_dx1.mat'), 'shared');  AMP = S.shared.AMP(:);
 thetaGrid = atan2(Yxy, Xxy);  source.u_mask = false(Nx, Ny);  elOf = zeros(Nx, Ny);
 for n = 1:numOfEl
     dT = atan2(sin(thetaGrid - angles(n)), cos(thetaGrid - angles(n)));
@@ -67,7 +81,7 @@ for n = 1:numOfEl
 end
 v0 = 2*pi*f0*4.3814e-7;  source.u_mode = 'additive';
 sp = find(source.u_mask);  [ixs, iys] = ind2sub([Nx Ny], sp);  rS = hypot(x_vec(ixs), y_vec(iys));
-sig = single(v0*sin(2*pi*f0*t));
+sig = single(SCALE*v0*sin(2*pi*f0*t));
 source.ux = single(-AMP(elOf(sp)).*x_vec(ixs)./rS)*sig;
 source.uy = single(-AMP(elOf(sp)).*y_vec(iys)./rS)*sig;
 fprintf('AMP (one factor for all) %s; %d steps, dt %.3f ns\n', mat2str(AMP(1), 5), Nt, kgrid.dt*1e9);
@@ -134,16 +148,16 @@ fprintf('change rate in the second half: falls by %.1f %% per ms (time constant 
 [ixS, iyS] = ind2sub([Nx Ny], idx);  [~, iSt] = max(abs(A(:, end)));
 [~, iMx] = min(hypot(x_vec(ixS) - x_vec(a), y_vec(iyS) - y_vec(b)));
 trRows = [iFoc; iSt; iMx];
-if NONLIN   % same points as the linear run, if it saved them
-    Lw = whos('-file', fullfile(code, ['settle_2D_' linTag '.mat']));
-    if any(strcmp({Lw.name}, 'trRows')), Ltr = load(fullfile(code, ['settle_2D_' linTag '.mat']), 'trRows');  trRows = Ltr.trRows; end
+if NONLIN && isfile(fullfile(resDir, ['settle_2D_' linTag '.mat']))   % same points as the linear run, if it saved them
+    Lw = whos('-file', fullfile(resDir, ['settle_2D_' linTag '.mat']));
+    if any(strcmp({Lw.name}, 'trRows')), Ltr = load(fullfile(resDir, ['settle_2D_' linTag '.mat']), 'trRows');  trRows = Ltr.trRows; end
 end
 pTr = single(P(trRows, :));
 trPos = [x_vec(ixS(trRows)), y_vec(iyS(trRows))]*1e3;   % mm
 trName = {'focus', 'largest steady 40 kHz', 'nearest to the whole-run max'};
-save(fullfile(code, ['settle_2D_' tag '.mat']), 'NOLAYERS', 'T_END', 'tB', 'chg', 'chgEnd', 'Afoc', 'Arms', ...
+save(fullfile(resDir, ['settle_2D_' tag '.mat']), 'NOLAYERS', 'T_END', 'tB', 'chg', 'chgEnd', 'Afoc', 'Arms', ...
     'pBlk', 'A', 'idx', 'Pmap', 'pMaxAll', 'x_vec', 'y_vec', 'AMP', 'tSim', 'snapMax', 't', 'NONLIN', 'H', ...
-    'pTr', 'trPos', 'trName', 'trRows', '-v7.3');
+    'pTr', 'trPos', 'trName', 'trRows', 'SCALE', 'WABS', '-v7.3');
 [pk, itk] = max(snapMax);
 fprintf('highest |p| in the water (per step): %.1f kPa at t = %.4f ms (map value %.1f kPa)\n', ...
     pk/1e3, t(itk)*1e3, pMaxAll/1e3);
@@ -164,13 +178,14 @@ xlabel('Time [ms]');  ylabel('max|p| in water [kPa]');
 title(sprintf('2D %s: highest |p| anywhere in the water at each moment; absolute maximum %.0f kPa at t = %.4f ms', ...
     tags{NOLAYERS + 1}, pk/1e3, t(itk)*1e3));
 print(fg, fullfile(code, 'figures_logs', ['settle_2D_' tag '_peaktime.png']), '-dpng', '-r130');  close(fg);
-if NONLIN, compareLinear(code, linTag, tag, tB, A, H, Afoc, snapMax, pMaxAll, Pmap, t, iFoc, idx, x_vec, y_vec, Nx, Ny); end
+if NONLIN && SCALE == 1, compareLinear(code, linTag, tag, tB, A, H, Afoc, snapMax, pMaxAll, Pmap, t, iFoc, idx, x_vec, y_vec, Nx, Ny); end
 fprintf('SETTLE 2D %s FINISHED OK %s\n', tag, char(datetime('now')));
 end
 
 function compareLinear(code, linTag, tag, tB, A, H, Afoc, snapMax, pMaxAll, Pmap, t, iFoc, idx, x_vec, y_vec, Nx, Ny)
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
 % nonlinear vs linear run of the same case (same source, sensors and time steps)
-L = load(fullfile(code, ['settle_2D_' linTag '.mat']), 'A', 'Afoc', 'snapMax', 'pMaxAll', 'Pmap', 'idx');
+L = load(fullfile(resDir, ['settle_2D_' linTag '.mat']), 'A', 'Afoc', 'snapMax', 'pMaxAll', 'Pmap', 'idx');
 assert(isequal(L.idx, idx) && numel(L.snapMax) == numel(snapMax), 'linear run has other sensors / time steps');
 rmsv = @(v) sqrt(mean(abs(v).^2));  nB = numel(tB);
 blkMax = @(s) arrayfun(@(k) max(s(t >= tB(k) - tB(1) & t < tB(k))), 1:nB);   % tB = (1:nB)*Tb

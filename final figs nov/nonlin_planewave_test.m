@@ -20,6 +20,8 @@
 
 clearvars
 scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 figDir = fullfile(scriptDir, 'figures_logs');
 
 f0 = 40e3;  c0 = 1480;  rho0 = 1000;  BonA = 4.96;
@@ -121,7 +123,7 @@ end
 
 T = array2table(rows, 'VariableNames', {'dx_mm', 'P0_MPa', 'harmonic', 'x_mm', 'solver_kPa', 'fubini_kPa', 'error_percent'});
 writetable(T, fullfile(scriptDir, 'nonlin_planewave_test.csv'));
-save(fullfile(scriptDir, 'nonlin_planewave_test.mat'), 'T', 'f0', 'c0', 'rho0', 'BonA', 'TOL', 'allPass');
+save(fullfile(resDir, 'nonlin_planewave_test.mat'), 'T', 'f0', 'c0', 'rho0', 'BonA', 'TOL', 'allPass');
 
 fig = figure('Color', 'w', 'Position', [50 50 1300 520], 'Visible', 'off');
 for iP = 1:numel(P_LIST)

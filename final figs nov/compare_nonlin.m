@@ -11,12 +11,14 @@
 
 clearvars
 code = fileparts(mfilename('fullpath'));  logs = fullfile(code, 'figures_logs');
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 diary(fullfile(logs, 'nl_compare_T3ms_log.txt'));
 fprintf('Comparison of linear and nonlinear water, vessel without rubber/foam, 3 ms (%s)\n\n', char(datetime('now')));
 cases = {2, 'elastic'; 2, 'fluid'; 3, 'elastic'; 3, 'fluid'};
 lin = {'linear', 'nonlinear'};
 ends = {'', 'dx1_results.mat', 'results_onerun.mat'};
-fileOf = @(d, s, nl) fullfile(code, sprintf('nl%dD_%s_%s_T3ms_%s', d, s, lin{nl+1}, ends{d}));
+fileOf = @(d, s, nl) fullfile(resDir, sprintf('nl%dD_%s_%s_T3ms_%s', d, s, lin{nl+1}, ends{d}));
 tab = {};  maps = {};
 for c = 1:size(cases, 1)
     [d, s] = cases{c, :};

@@ -9,6 +9,8 @@
 
 clearvars
 scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 f0 = 40e3;  c0 = 1480;  rho0 = 1000;  BonA = 4.96;  beta = 1 + BonA/2;  w = 2*pi*f0;
 P0 = 5e6;  dx = 1e-3;  X_REC = 0.05:0.05:0.40;  T_END = 0.65e-3;  NCYC = 10;  NH = 5;  TOL = 0.02;
 Nx = round(0.48/dx) - 40;  Ny = 16;  Nz = 16;
@@ -72,7 +74,7 @@ for solverName = ["elastic", "fluid"]
     end
 end
 T = array2table(rows, 'VariableNames', {'fluid', 'harmonic', 'x_mm', 'solver_kPa', 'fubini_kPa'});
-save(fullfile(scriptDir, 'nonlin_planewave_test3D.mat'), 'T', 'allPass');
+save(fullfile(resDir, 'nonlin_planewave_test3D.mat'), 'T', 'allPass');
 % elastic vs fluid directly
 e = T(T.fluid == 0, :);  f = T(T.fluid == 1, :);
 fprintf('largest difference elastic vs fluid, harmonics 2-5: %.2f %%\n', ...

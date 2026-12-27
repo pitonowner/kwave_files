@@ -1,0 +1,103 @@
+settle_2D: rubfoam, T_END = 10.0 ms, nonlinear water 1, input x1, water absorption 1, started 27-Dec-2026 18:57:29
+rubber cells 3047, foam cells 9439
+water absorption 0.0022 dB/(MHz^2 cm)
+AMP (one factor for all) 0.027339; 383934 steps, dt 26.046 ns
+sensor points 2281 (focus included: 1)
+Running k-Wave elastic simulation...
+  start time: 27-Dec-2026 18:57:30
+  reference sound speed: 5759m/s
+[Warning: Support for ver('distcomp') will be removed in a future release.  Use ver('parallel') instead.] 
+[> In ver
+In ver
+In verLessThan (line 20)
+In kspaceFirstOrder_inputChecking (line 1306)
+In pstdElastic2D_nonlin (line 403)
+In settle_2D (line 102)
+In chain_rubfoam_wabs>@()settle_2D(false,10e-3,true,1,true) (line 7)
+In chain_rubfoam_wabs (line 14)
+In run (line 100)] 
+  dt: 26.0462ns, t_end: 10ms, time steps: 383934
+  input grid size: 520 by 520 grid points (520 by 520mm)
+  maximum supported compressional frequency: 30kHz
+  maximum supported shear frequency: 1.567MHz
+  expanding computational grid...
+  computational grid size: 560 by 560 grid points
+  casting variables to gpuArray type...
+  nonlinear patch: 146547 nonlinear nodes
+  precomputation completed in 20.9296s
+  starting time loop...
+  estimated simulation time 1hours 22min 33.3629s...
+  GPU memory used: 7.106 GB (of 95.5923 GB)
+  simulation completed in 33min 56.7508s
+  total computation time 34min 17.7673s
+simulation time 34.0 min
+max|p| in water over the whole run 1643.1 kPa at (-11, 0) mm
+
+block end [ms] | focus 40 kHz [kPa] | rms 40 kHz over points [kPa] | max|p| in block [kPa] | change vs previous block [%] | vs end [%]
+     0.25 |    252.0 |    100.0 |    694.6 |     NaN |   89.41
+     0.50 |    470.5 |    242.6 |   1295.1 |   66.94 |   80.33
+     0.75 |     92.9 |    332.6 |   1472.1 |   52.38 |   75.12
+     1.00 |    593.0 |    373.9 |   1524.7 |   50.32 |   66.58
+     1.25 |    157.6 |    401.0 |   1637.2 |   45.34 |   59.62
+     1.50 |    358.7 |    348.9 |   1496.7 |   38.85 |   56.03
+     1.75 |    253.4 |    265.0 |   1142.3 |   48.07 |   58.53
+     2.00 |    153.5 |    197.1 |    771.4 |   56.42 |   63.38
+     2.25 |    310.0 |    181.5 |    729.1 |   65.05 |   62.82
+     2.50 |     75.0 |    197.9 |    676.9 |   62.78 |   60.80
+     2.75 |    294.1 |    275.0 |   1022.7 |   45.94 |   53.72
+     3.00 |    175.8 |    328.3 |   1411.2 |   36.78 |   41.11
+     3.25 |    195.4 |    338.9 |   1436.1 |   26.84 |   34.30
+     3.50 |    209.1 |    318.5 |   1327.7 |   27.08 |   32.42
+     3.75 |    114.3 |    284.6 |   1107.7 |   27.55 |   37.44
+     4.00 |    185.1 |    235.7 |    865.5 |   33.37 |   41.83
+     4.25 |     56.4 |    188.2 |    686.8 |   44.73 |   42.86
+     4.50 |    150.8 |    201.2 |    774.5 |   39.49 |   42.34
+     4.75 |     76.6 |    227.5 |    915.5 |   32.76 |   34.21
+     5.00 |    131.8 |    263.2 |   1113.8 |   22.27 |   26.45
+     5.25 |    133.0 |    285.2 |   1192.1 |   19.08 |   19.98
+     5.50 |    102.3 |    291.1 |   1138.2 |   17.41 |   19.24
+     5.75 |    159.6 |    271.4 |   1031.1 |   18.59 |   22.34
+     6.00 |     37.9 |    245.5 |    946.2 |   22.86 |   26.50
+     6.25 |    120.3 |    217.4 |    862.9 |   23.83 |   30.44
+     6.50 |      9.7 |    195.0 |    808.5 |   25.13 |   30.79
+     6.75 |     63.3 |    209.8 |    852.1 |   18.79 |   27.48
+     7.00 |     71.2 |    235.4 |    965.7 |   15.82 |   22.14
+     7.25 |     61.9 |    257.8 |   1054.3 |   13.49 |   17.35
+     7.50 |    130.7 |    266.4 |   1015.0 |   13.21 |   12.53
+     7.75 |     59.6 |    273.4 |   1081.0 |   14.27 |   11.71
+     8.00 |    106.2 |    256.2 |   1006.9 |   14.00 |   14.76
+     8.25 |     59.1 |    233.7 |    930.9 |   14.73 |   20.18
+     8.50 |     20.1 |    218.0 |    830.2 |   13.10 |   22.28
+     8.75 |     43.6 |    219.4 |    847.4 |   12.29 |   21.78
+     9.00 |     22.8 |    226.2 |    859.5 |   11.32 |   19.99
+     9.25 |     77.9 |    244.0 |    938.4 |   11.03 |   15.47
+     9.50 |     61.3 |    261.7 |    997.5 |   10.67 |    9.20
+     9.75 |     72.6 |    265.5 |   1025.9 |    9.20 |    0.00
+change per 10 cycles stays below 10.0 %: after 9.50 ms
+change per 10 cycles stays below  5.0 %: NOT reached
+change per 10 cycles stays below  2.0 %: NOT reached
+change per 10 cycles stays below  1.0 %: NOT reached
+change rate in the second half: falls by 15.9 % per ms (time constant 5.76 ms)
+highest |p| in the water (per step): 1643.1 kPa at t = 1.0318 ms (map value 1643.1 kPa)
+
+===== NONLINEAR vs LINEAR (rubfoam_T10ms_wabs_nonlin vs rubfoam_T10ms_wabs) =====
+whole-run max |p| in water:   linear   1642.2 kPa, nonlinear   1643.1 kPa, change +0.05 %
+steady max |p| (block max, mean of the last 2 ms): linear 931.4, nonlinear 931.9 kPa, change +0.06 %
+steady 40 kHz, last block: focus linear 72.5, nonlinear 72.6 kPa (+0.09 %); largest point (12, 0) mm: 944.2 vs 944.2 kPa (+0.00 %)
+40 kHz field difference (rms over sensors, last block): 0.01 %
+max|p| map difference (rms over water): 0.44 %
+
+harmonics in % of the local 40 kHz amplitude, per block (rubber/foam excluded):
+block end [ms] | 80 kHz focus | 80 kHz at largest point | 80 kHz max over sensors [kPa] | 120 kHz max [kPa]
+    1.00 |   1.58 % |   0.39 % |    10.55 |   4.813
+    2.00 |   2.97 % |   0.48 % |    18.45 |   5.409
+    3.00 |   4.22 % |   0.82 % |    10.81 |   4.370
+    4.00 |   0.93 % |   0.09 % |     9.13 |   4.018
+    5.00 |   7.23 % |   0.58 % |    10.57 |   2.710
+    6.00 |  12.03 % |   0.36 % |     7.78 |   2.496
+    7.00 |   8.35 % |   0.96 % |     8.01 |   2.447
+    8.00 |   5.09 % |   0.34 % |     7.43 |   2.519
+    9.00 |  28.50 % |   1.01 % |     8.11 |   3.010
+    9.75 |   4.14 % |   0.17 % |     4.20 |   1.946
+steady (last block): largest 80 kHz 4.20 kPa at (160, 0) mm = 0.45 % of the largest 40 kHz amplitude
+SETTLE 2D rubfoam_T10ms_wabs_nonlin FINISHED OK 27-Dec-2026 19:32:29

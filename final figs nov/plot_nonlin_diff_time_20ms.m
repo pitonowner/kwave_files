@@ -5,8 +5,10 @@
 % maximum | last 10 cycles.  Output: figures_logs\settle_2D_<case>_nonlin_diff_time.png
 CASE = 'nolayers_T20ms';
 code = fileparts(mfilename('fullpath'));  f0 = 40e3;  T10 = 10/f0*1e3;   % ms
-L = load(fullfile(code, ['settle_2D_' CASE '.mat']), 'pTr', 'trPos', 'trName', 'trRows', 't');
-N = load(fullfile(code, ['settle_2D_' CASE '_nonlin.mat']), 'pTr', 'trRows', 't');
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
+L = load(fullfile(resDir, ['settle_2D_' CASE '.mat']), 'pTr', 'trPos', 'trName', 'trRows', 't');
+N = load(fullfile(resDir, ['settle_2D_' CASE '_nonlin.mat']), 'pTr', 'trRows', 't');
 assert(isequal(L.trRows, N.trRows) && numel(L.t) == numel(N.t), 'runs do not match');
 t = double(L.t(:))*1e3;  nP = size(L.pTr, 1);
 fg = figure('Visible', 'off', 'Color', 'w', 'Position', [50 50 1800 900]);

@@ -2,8 +2,10 @@
 % without absorbers (settle_3D.m). Same plot as <resTag>peaktime_<RUN_MODE>.png
 % from case2_elastic_311_rubfoam_3D.m.
 code = fileparts(mfilename('fullpath'));
+resDir = fullfile(code, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 tag  = 'settle3D_nolayers_T10ms';
-S = load(fullfile(code, [tag '_results.mat']), 'snapMax', 't');   % already scaled (AMP x calScale)
+S = load(fullfile(resDir, [tag '_results.mat']), 'snapMax', 't');   % already scaled (AMP x calScale)
 pWaterMax_t = double(S.snapMax);  t = double(S.t);
 [pPeak, itPeak] = max(pWaterMax_t);  tPeak = t(itPeak);
 

@@ -1,0 +1,7 @@
+no absorbers
+input | point                         | largest |p| linear | largest |p| nonlinear | largest difference | 80 kHz / 40 kHz, last 10 cycles (lin -> nonlin)
+x1    | at the focus (0, 0) mm        |   1.03e+03 kPa |   1.04e+03 kPa |       21.6 kPa ( 2.1 %) |  0.37 % ->  3.82 %
+x1    | near the whole-run maximum (4 |    1.3e+03 kPa |   1.31e+03 kPa |       11.7 kPa ( 0.9 %) |  0.27 % ->  1.59 %
+x10   | at the focus (0, 0) mm        |       10.3 MPa |       11.4 MPa |       2.26 MPa (22.0 %) |  0.37 % -> 33.55 %
+x10   | near the whole-run maximum (4 |         13 MPa |       14.3 MPa |       1.25 MPa ( 9.6 %) |  0.27 % -> 12.83 %
+x100  | (not run yet)

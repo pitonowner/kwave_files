@@ -18,6 +18,8 @@ if ~exist('DX', 'var'),     DX = 1e-3; end
 isFluid = strcmp(SOLVER, 'fluid');  linStr = {'linear', 'nonlinear'};
 tagOf = @(nl) sprintf('nl2D_%s_%s_T%gms_dx%g_', SOLVER, linStr{nl + 1}, T_END*1e3, DX*1e3);
 tag = tagOf(NONLIN);  scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 fprintf('2D: SOLVER = %s, %s, T_END = %.3f ms, dx = %.2f mm\n', SOLVER, linStr{NONLIN + 1}, T_END*1e3, DX*1e3);
 
 %% GRID + GEOMETRY
@@ -53,7 +55,7 @@ end
 src = find(source.u_mask);  nxS = -X(src)./R(src);  nyS = -Y(src)./R(src);  elSrc = elOf(src);
 v0 = 2*pi*f0*4.3814e-7;
 if NONLIN
-    L = load(fullfile(scriptDir, [tagOf(false) 'results.mat']), 'AMP', 'calScale');  AMP = L.AMP*L.calScale;
+    L = load(fullfile(resDir, [tagOf(false) 'results.mat']), 'AMP', 'calScale');  AMP = L.AMP*L.calScale;
 else
     AMP = 0.02734;
 end
@@ -106,7 +108,7 @@ envF = cycAmp(pFocus, t, f0, nC);
 fprintf('Max |p| in water %.2f kPa at (%.1f, %.1f) mm; harmonics 40/80/120 kHz [kPa] focus %s, near max (%.1f, %.1f) mm %s\n', ...
     pMax/1e3, x_vec(ixm)*1e3, y_vec(iym)*1e3, mat2str(abs(Hf')/1e3, 4), posNear*1e3, mat2str(abs(Hn')/1e3, 4));
 fprintf('Simulation %.1f min\n', tSim/60);
-save(fullfile(scriptDir, [tag 'results.mat']), 'SOLVER', 'NONLIN', 'T_END', 'dx', 'AMP', 'calScale', 'sc', 'Afb', 'v0', ...
+save(fullfile(resDir, [tag 'results.mat']), 'SOLVER', 'NONLIN', 'T_END', 'dx', 'AMP', 'calScale', 'sc', 'Afb', 'v0', ...
     'Ael', 'Awat', 'pMax', 'ixm', 'iym', 'x_vec', 'y_vec', 'Pabs', 'PmaxAll', 'PminAll', 'water_mask', ...
     'pFocus', 'pNear', 'posNear', 't', 'Hf', 'Hn', 'Hax', 'axIdx', 'envF', 'tc', 'tSim', '-v7.3');
 fprintf('RUN FINISHED OK\n');

@@ -9,7 +9,9 @@ function source_test_2D(SRC, DX, T_END)
 %   e.g.  source_test_2D('full', 1e-3, 3e-3)
 if nargin < 2 || isempty(DX), DX = 1e-3; end
 if nargin < 3 || isempty(T_END), T_END = 3e-3; end
-outFile = fullfile(fileparts(mfilename('fullpath')), sprintf('source_test_2D_%s_dx%g.mat', SRC, DX*1e3));
+resDir = fullfile(fileparts(mfilename('fullpath')), 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
+outFile = fullfile(resDir, sprintf('source_test_2D_%s_dx%g.mat', SRC, DX*1e3));
 fprintf('===== SOURCE %s, dx = %g mm =====\n', SRC, DX*1e3);
 cal = simulate(SRC, DX, ones(8, 1), 0.551e-3);
 report('calibration (input 1 x v0)', cal);

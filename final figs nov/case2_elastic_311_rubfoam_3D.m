@@ -56,6 +56,8 @@ if ~exist('T_END', 'var') || isempty(T_END), T_END = 3e-3; end
 outTag = sprintf('rubfoam3D_rho%g_dx%g_', AIR_RHO, DX*1e3);
 resTag = sprintf('%sfullwall_T%gms_', outTag, T_END*1e3);   % results of runs with the full-wall source
 scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 figDir = fullfile(scriptDir, 'figures_logs');
 if ~exist(figDir, 'dir'), mkdir(figDir); end
 FB_WIN = [2/40e3, 0.55e-3];                     % first burst [s]
@@ -169,7 +171,7 @@ nxS = -x_vec(ixs)./rS;  nyS = -y_vec(iys)./rS;
 wallDispAmp = 4.3814e-7;  v0 = 2*pi*f0*wallDispAmp;   % 0.1101 m/s target face velocity
 source.u_mode = 'additive';
 elSrc = double(elOf(source_pixels));            % transducer number of every source voxel
-oldRes = fullfile(scriptDir, [resTag 'results_onerun.mat']);   % for the geometry plot
+oldRes = fullfile(resDir, [resTag 'results_onerun.mat']);   % for the geometry plot
 AMP = 0.02734;                                  % 2D full-wall calibration (dx 1 mm); corrected by calScale below
 if exist('AMP_IN', 'var') && ~isempty(AMP_IN), AMP = AMP_IN; end
 fprintf('Input factor AMP = %.5f for all transducers\n', AMP);
@@ -327,7 +329,7 @@ if strcmp(RUN_MODE, 'timing')
     return
 end
 
-rawFile = fullfile(scriptDir, [resTag 'raw_tmp.mat']);
+rawFile = fullfile(resDir, [resTag 'raw_tmp.mat']);
 if strcmp(RUN_MODE, 'onerun')                   % safety copy, deleted at the end of the script
     save(rawFile, 'sensor_data', 'sensIdx', 'AMP', 't', '-v7.3', '-nocompression');
 end
@@ -532,17 +534,17 @@ plot(tPeak*1e3, pWaterMax_t(itPeak)/1e3, 'ro', 'MarkerSize', 8, 'LineWidth', 1.5
 xlabel('Time [ms]'); ylabel('max|p| in water [kPa]');
 title(sprintf('Highest |p| anywhere in the water at each moment; absolute maximum %.0f kPa at t = %.4f ms', L, tPeak*1e3));
 print(gcf, fullfile(figDir, [resTag 'peaktime_' RUN_MODE '.png']), '-dpng', '-r130');
-save(fullfile(scriptDir, [resTag 'results_' RUN_MODE '.mat']), ...
+save(fullfile(resDir, [resTag 'results_' RUN_MODE '.mat']), ...
      'pMax', 'ixm', 'iym', 'izm', 'Pxy', 'Pxz', 'Pyz', 'x_vec', 'y_vec', 'z_vec', 'calScale', 'Afb', 'v0', 'AMP', ...
      'p_focus', 'ux_focus', 'uy_focus', 'uz_focus', 't', 'env', 'envU', 'Aun_cyc', 'tc_u', 'dx', 'T_END', ...
      'Ael', 'elSub', 'Awat', 'Awat_cyc', 'elWat','Amon', 'monIdx', 'pWaterCyc', 'devPrev', 'devEnd', ...
      'tPeak', 'itPeak', 'pPeak', 'pPos', 'posPos', 'pNeg', 'posNeg', 'pWaterMax_t', ...
      'PhiXY', 'PhiXZ', 'PloXY', 'PloXZ', 'PfXY', 'PfXZ', 'PfYZ', '-v7.3');
-save(fullfile(scriptDir, [resTag 'Pabs3D_' RUN_MODE '.mat']), 'Pabs', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
+save(fullfile(resDir, [resTag 'Pabs3D_' RUN_MODE '.mat']), 'Pabs', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
 % signed 3D fields: highest, lowest, and at the moment of the absolute maximum
-save(fullfile(scriptDir, [resTag 'Pfields3D_' RUN_MODE '.mat']), 'PmaxAll', 'PminAll', 'pField', 'tPeak', ...
+save(fullfile(resDir, [resTag 'Pfields3D_' RUN_MODE '.mat']), 'PmaxAll', 'PminAll', 'pField', 'tPeak', ...
      'itPeak', 'waterOnly_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
-fprintf('Saved results to %s\n', fullfile(scriptDir, [resTag 'results_' RUN_MODE '.mat']));
+fprintf('Saved results to %s\n', fullfile(resDir, [resTag 'results_' RUN_MODE '.mat']));
 
 if exist(rawFile, 'file'), delete(rawFile); end   % results are saved, safety copy no longer needed
 

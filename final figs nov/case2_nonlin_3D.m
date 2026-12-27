@@ -28,6 +28,8 @@ linStr = {'linear', 'nonlinear'};
 tagOf = @(nl) sprintf('nl3D_%s_%s_T%gms_', SOLVER, linStr{nl + 1}, T_END*1e3);
 tag = tagOf(NONLIN);
 scriptDir = fileparts(mfilename('fullpath'));
+resDir = fullfile(scriptDir, 'results_mat');   % .mat results live here (since 25 Dec 2026)
+if ~isfolder(resDir), mkdir(resDir); end
 figDir = fullfile(scriptDir, 'figures_logs');
 FB_WIN = [2/40e3, 0.55e-3];
 fprintf('SOLVER = %s, %s, T_END = %.3f ms, RUN_MODE = %s, tag %s\n', SOLVER, linStr{NONLIN + 1}, T_END*1e3, RUN_MODE, tag);
@@ -90,7 +92,7 @@ src = find(source.u_mask);  [ixs, iys, izs] = ind2sub([Nx Ny Nz], src);
 rS = hypot(x_vec(ixs), y_vec(iys));  nxS = -x_vec(ixs)./rS;  nyS = -y_vec(iys)./rS;  elSrc = double(elOf(src));
 v0 = 2*pi*f0*4.3814e-7;
 if NONLIN
-    L = load(fullfile(scriptDir, [tagOf(false) 'results_onerun.mat']), 'AMP', 'calScale');
+    L = load(fullfile(resDir, [tagOf(false) 'results_onerun.mat']), 'AMP', 'calScale');
     AMP = L.AMP*L.calScale;
     fprintf('Input factor from the linear run: AMP = %.5f x %.5f = %.5f (results NOT scaled)\n', L.AMP, L.calScale, AMP);
 else
@@ -199,10 +201,10 @@ clear sd
 
 %% SAVE + FIGURE
 Pxy = Pabs(:, :, izm);  Pxz = squeeze(Pabs(:, iyf, :));
-save(fullfile(scriptDir, [tag 'results_onerun.mat']), 'SOLVER', 'NONLIN', 'T_END', 'AMP', 'calScale', 'sc', 'Afb', 'v0', ...
+save(fullfile(resDir, [tag 'results_onerun.mat']), 'SOLVER', 'NONLIN', 'T_END', 'AMP', 'calScale', 'sc', 'Afb', 'v0', ...
     'Ael', 'Awat', 'pMax', 'ixm', 'iym', 'izm', 'x_vec', 'y_vec', 'z_vec', 'Pxy', 'Pxz', 'pFocus', 'pNear', 'posNear', ...
     't', 'Hf', 'Hn', 'Hax', 'axIdx', 'Amon', 'devPrev', 'envF', 'tc', 'tSim', '-v7.3');
-save(fullfile(scriptDir, [tag 'Pabs3D_onerun.mat']), 'Pabs', 'PmaxAll', 'PminAll', 'water_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
+save(fullfile(resDir, [tag 'Pabs3D_onerun.mat']), 'Pabs', 'PmaxAll', 'PminAll', 'water_mask', 'x_vec', 'y_vec', 'z_vec', '-v7.3');
 fig = figure('Color', 'w', 'Position', [50 50 1500 600], 'Visible', 'off');
 A = double(Pxy)/1e3;  A(~water_mask(:, :, izm)) = nan;
 subplot(1, 2, 1);  imagesc(x_vec*1e3, y_vec*1e3, A', 'AlphaData', ~isnan(A'));  axis image;  set(gca, 'YDir', 'normal');
@@ -211,7 +213,7 @@ A = double(Pxz)/1e3;  A(~squeeze(water_mask(:, iyf, :))) = nan;
 subplot(1, 2, 2);  imagesc(x_vec*1e3, z_vec*1e3, A', 'AlphaData', ~isnan(A'));  axis image;  set(gca, 'YDir', 'normal');
 colorbar;  title('max|p| [kPa], XZ at y = 0');
 print(fig, fullfile(figDir, [tag 'pmax.png']), '-dpng', '-r130');
-fprintf('Saved %s\nRUN FINISHED OK\n', fullfile(scriptDir, [tag 'results_onerun.mat']));
+fprintf('Saved %s\nRUN FINISHED OK\n', fullfile(resDir, [tag 'results_onerun.mat']));
 
 %% ---------------- local functions ----------------
 function A = cycAmp(s, t, f0, nC)
